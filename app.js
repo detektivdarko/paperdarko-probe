@@ -207,8 +207,11 @@ $('abgelehntWeg').addEventListener('click', async () => {
   for (const w of await speicher('readonly', s => s.getAll())) if (w.abgelehnt && w.von === von) await speicher('readwrite', s => s.delete(w.kennung));
   await zeigeStand();
 });
-$('foto').addEventListener('click', () => $('datei').click());
-$('datei').addEventListener('change', e => { const d = e.target.files[0]; e.target.value = ''; if (d) nimmAuf(d); });
+// Zwei Wege, weil Androids Bildauswahl keine Kamera anbietet
+for (const [knopf, feld] of [['aufnehmen', 'kamera'], ['foto', 'datei']]) {
+  $(knopf).addEventListener('click', () => $(feld).click());
+  $(feld).addEventListener('change', e => { const d = e.target.files[0]; e.target.value = ''; if (d) nimmAuf(d); });
+}
 window.addEventListener('online', sendeWartende);
 
 (async () => {
