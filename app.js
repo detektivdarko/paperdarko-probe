@@ -17,7 +17,9 @@ function geheZuGoogle(still) {
   const angaben = { client_id: PROBE.clientId, redirect_uri: HIER, response_type: 'id_token', scope: 'openid email profile',
     state: anfrage.zustand, nonce: anfrage.einmal, hl: 'de', prompt: still ? 'none' : 'select_account' };
   if (still) angaben.login_hint = localStorage.getItem(GEMERKT);
-  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(angaben));
+  const ziel = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(angaben);
+  // Still ohne Eintrag im Verlauf, sonst führt die Zurück-Taste immer wieder zu Google
+  if (still) location.replace(ziel); else location.assign(ziel);
 }
 /* Liest Googles Antwort aus der Adresse und entfernt sie dort sofort. Gilt nur, wenn sie zur eigenen Anfrage passt. */
 function holeAntwort() {
@@ -31,6 +33,8 @@ function holeAntwort() {
   if (teile.has('error')) return { fehler: anfrage.still ? '' : 'Die Anmeldung wurde abgebrochen.' };
   const neu = teile.get('id_token');
   try { d = leseAusweis(neu); } catch (e) {}
+  // Still darf nur dasselbe Konto wieder hinein, ein anderes braucht den Knopf
+  if (d && anfrage.still && d.sub !== localStorage.getItem(GEMERKT)) return { fehler: '' };
   return d && d.nonce === anfrage.einmal ? { ausweis: neu } : { fehler: 'Die Anmeldung passte nicht zu dieser App. Bitte noch einmal.' };
 }
 /* Nur zum Anzeigen und Zuordnen gelesen. Ob der Ausweis echt ist, entscheidet allein der Unterbau. */
@@ -72,6 +76,9 @@ async function ruf(aktion, angaben) {
   if (antwort.code === 'ANMELDEN' && mit === ausweis) zeigeAnmeldung();
   throw Object.assign(new Error(antwort.meldung), { code: antwort.code });
 }
+
+/* "Online" heißt nur, dass ein Netz da ist. HEAD geht am Zwischenspeicher vorbei. */
+const netzGeht = () => navigator.onLine ? fetch('config.js', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) }).then(r => r.ok, () => false) : Promise.resolve(false);
 
 function zeile(oben, unten) {
   const li = document.createElement('li'), b = document.createElement('div'), u = document.createElement('div');
@@ -211,7 +218,7 @@ window.addEventListener('online', sendeWartende);
   if ('caches' in window) await merkeGeteilte();
   if (antwort && antwort.ausweis) return meldeAn(antwort.ausweis);
   // Wer schon angemeldet war, wird beim Öffnen ohne Nachfrage wieder angemeldet. Klappt das nicht, erscheint der Knopf.
-  if (!antwort && navigator.onLine && localStorage.getItem(GEMERKT)) return geheZuGoogle(true);
+  if (!antwort && localStorage.getItem(GEMERKT) && await netzGeht()) return geheZuGoogle(true);
   zeigeAnmeldung();
   if (antwort) melde(antwort.fehler);
   if (!navigator.onLine) melde('Kein Netz. Aufnahmen aus „Teilen“ werden gemerkt.');

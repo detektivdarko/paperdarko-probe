@@ -1,0 +1,5 @@
+# Signaturschlüssel gehören nie hierher
+schluessel/
+*.p12
+*.jks
+*.keystore
