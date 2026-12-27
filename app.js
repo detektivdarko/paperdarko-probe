@@ -1,8 +1,23 @@
 'use strict';
+/* Hülle der Probe: Anmeldung, Fotos und die Brücke zur Oberfläche von PaperDarko. */
+window.PROBE_APP = (() => {
 const $ = id => document.getElementById(id);
-let ausweis = null, ich = null, uhr = 0, sendet = false;
+let ausweis = null, ich = null, uhr = 0, sendet = false, meldeUhr = 0, oeffneTor;
 const ENDGUELTIG = ['UNGUELTIG', 'ZU_GROSS'];
-const melde = text => { $('meldung').textContent = text; };
+/* Vor der Anmeldung steht die Meldung auf der Anmeldeseite, danach kurz am unteren Rand. */
+function melde(text) {
+  const zu = !$('pTor').hidden;
+  $('pTorMeldung').textContent = zu ? text : '';
+  $('pMeldung').textContent = zu ? '' : text;
+  clearTimeout(meldeUhr);
+  meldeUhr = setTimeout(() => { $('pMeldung').textContent = ''; }, 6000);
+}
+/* Die Oberfläche ruft den Server erst, wenn jemand angemeldet ist. */
+const offen = new Promise(ja => { oeffneTor = ja; });
+function zeigeTor(zu) {
+  $('pTor').hidden = !zu;
+  document.documentElement.toggleAttribute('data-zu', zu);
+}
 
 /* Anmeldung: Die ganze Seite geht zu Google und kommt mit einem Ausweis zurück, der eine Stunde gilt.
    Googles eigenes Anmeldefenster bleibt in installierten Apps weiß, weil es die App nicht mehr findet.
@@ -48,19 +63,21 @@ function meldeAn(neu) {
   ausweis = neu; ich = { id: d.sub, name: d.given_name || d.email };
   localStorage.setItem(GEMERKT, d.sub);
   uhr = setTimeout(() => { zeigeAnmeldung(); melde('Bitte melde dich neu an.'); }, Math.max(0, d.exp * 1000 - Date.now()));
-  $('abmelden').hidden = false;
-  melde(''); lade();
+  $('pAnmelden').hidden = true;
+  melde('Einen Moment …'); lade();
 }
-/* Entfernt alles, was zur bisherigen Person gehört. */
+/* Verdeckt alles und entfernt, was zur bisherigen Person gehört. */
 function leere() {
   clearTimeout(uhr); ausweis = null; ich = null;
-  $('inhalt').hidden = $('abmelden').hidden = $('frage').hidden = true;
-  $('wer').textContent = 'Nur Testdaten';
-  $('liste').replaceChildren(); $('aufnahmen').replaceChildren();
+  zeigeTor(true);
+  schliesseKamera();
+  $('pFrage').hidden = true;
+  $('pWer').textContent = '';
+  $('pAufnahmen').replaceChildren();
 }
 function zeigeAnmeldung() {
   leere();
-  $('anmelden').hidden = false;
+  $('pAnmelden').hidden = false;
 }
 
 /* text/plain hält die Anfrage einfach: Apps Script beantwortet keine Vorab-Anfragen des Browsers. */
@@ -80,24 +97,27 @@ async function ruf(aktion, angaben) {
 /* "Online" heißt nur, dass ein Netz da ist. HEAD geht am Zwischenspeicher vorbei. */
 const netzGeht = () => navigator.onLine ? fetch('config.js', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout(4000) }).then(r => r.ok, () => false) : Promise.resolve(false);
 
-function zeile(oben, unten) {
-  const li = document.createElement('li'), b = document.createElement('div'), u = document.createElement('div');
-  b.textContent = oben; u.textContent = unten; u.className = 'hinweis';
-  li.append(b, u); return li;
+function zeile(links, rechts) {
+  const z = document.createElement('div'), l = document.createElement('span'), r = document.createElement('span');
+  z.className = 'reihe'; l.className = 'text'; r.className = 'rechts';
+  l.textContent = links; r.textContent = rechts;
+  z.append(l, r); return z;
 }
 
 async function lade() {
-  const start = performance.now(), fuer = ich;
+  const fuer = ich;
   try {
     const d = await ruf('liste');
     if (ich !== fuer) return; // inzwischen abgemeldet oder jemand anderes
-    $('anmelden').hidden = true; $('inhalt').hidden = false;
-    $('wer').textContent = 'Angemeldet als ' + d.person;
-    $('liste').replaceChildren(...d.dokumente.map(x => zeile(x.nummer + ' ' + x.titel, x.absender)));
-    $('aufnahmen').replaceChildren(...d.aufnahmen.map(x => zeile(new Date(x.um).toLocaleString('de-DE'), Math.round(x.groesse / 1024) + ' KB')));
-    melde('Geladen in ' + ((performance.now() - start) / 1000).toFixed(1) + ' Sekunden.');
+    $('pWer').textContent = 'Angemeldet als ' + d.person + '. Was du änderst, ist nach dem Neuladen wieder weg.';
+    $('pAufnahmen').replaceChildren(...d.aufnahmen.map(x => zeile(new Date(x.um).toLocaleString('de-DE'), Math.round(x.groesse / 1024) + ' KB')));
+    if (!$('pTor').hidden) { zeigeTor(false); melde(''); oeffneTor(); }
     await sendeWartende();
-  } catch (e) { if (ich === fuer || !ich) melde(e.message); }
+  } catch (e) {
+    if (ich !== fuer && ich) return;
+    melde(e.message);
+    if (!$('pTor').hidden) $('pAnmelden').hidden = false;
+  }
 }
 
 /* Aufnahmen warten in der Datenbank des Browsers, bis der Unterbau sie bestätigt hat. */
@@ -123,13 +143,23 @@ async function verkleinere(datei) {
   return c.toDataURL('image/jpeg', 0.85).split(',')[1];
 }
 
-async function nimmAuf(datei) {
+/* Merkt Fotos zum Senden. Fertig, sobald sie sicher in der Datenbank liegen, das Senden läuft danach. */
+async function merke(bilder) {
   const von = ich && ich.id;
-  if (!von) return melde('Bitte melde dich zuerst an.');
-  let bild;
-  try { bild = await verkleinere(datei); } catch (e) { return melde('Dieses Bild lässt sich nicht öffnen.'); }
-  try { await speicher('readwrite', s => s.add({ kennung: crypto.randomUUID(), bild, von })); } catch (e) { return melde('Das Foto konnte nicht gemerkt werden.'); }
-  await sendeWartende();
+  if (!von) throw new Error('Bitte melde dich zuerst an.');
+  if (!bilder.length) return melde('Ausgewählte PDF-Dateien bleiben in der Probe auf dem Gerät.');
+  try { await speicher('readwrite', s => { let a; bilder.forEach(bild => { a = s.add({ kennung: crypto.randomUUID(), bild, von }); }); return a; }); }
+  catch (e) { throw new Error('Das Foto konnte nicht gemerkt werden.'); }
+  sendeWartende();
+}
+/* Die Oberfläche baut aus den Seiten eine PDF. Der Probe-Server nimmt nur Fotos, deshalb holt das hier die Bilder wieder heraus.
+   Gewählte PDF-Dateien geben nie Bilder her, auch wenn PaperDarko sie früher selbst gebaut hat. */
+let selbstGebaut = false;
+function bilderAus(base64) {
+  if (!selbstGebaut) return [];
+  const roh = atob(base64), bilder = [], suche = /\/Filter \/DCTDecode \/Length (\d+) >>\nstream\n/g;
+  for (let t; (t = suche.exec(roh));) { bilder.push(btoa(roh.substr(suche.lastIndex, +t[1]))); suche.lastIndex += +t[1]; }
+  return bilder;
 }
 
 /* Geteilte Fotos gehören noch niemandem. Sie gehen erst raus, wenn jemand Angemeldetes zustimmt. */
@@ -150,25 +180,25 @@ async function zeigeStand() {
   const meine = alle.filter(w => ich && w.von === ich.id && !w.abgelehnt), fremd = alle.filter(w => w.von && !w.abgelehnt && !(ich && w.von === ich.id));
   const geteilt = alle.filter(w => !w.von), abgelehnt = alle.filter(w => ich && w.von === ich.id && w.abgelehnt);
   const zahl = (n, eins, mehr) => n ? (n === 1 ? '1 ' + eins : n + ' ' + mehr) : '';
-  $('wartet').textContent = [zahl(meine.length, 'Foto wartet aufs Senden.', 'Fotos warten aufs Senden.'),
+  $('pWartet').textContent = $('pTorWartet').textContent = [zahl(meine.length, 'Foto wartet aufs Senden.', 'Fotos warten aufs Senden.'),
     zahl(fremd.length, 'Foto wartet auf die Anmeldung der Person, die es aufgenommen hat.', 'Fotos warten auf die Anmeldung der Person, die sie aufgenommen hat.'),
     ich ? '' : zahl(geteilt.length, 'geteiltes Foto wartet auf deine Anmeldung.', 'geteilte Fotos warten auf deine Anmeldung.'),
     zahl(abgelehnt.length, 'Foto wurde abgelehnt.', 'Fotos wurden abgelehnt.')].filter(Boolean).join(' ');
-  $('abgelehntWeg').hidden = !abgelehnt.length;
+  $('pAbgelehntWeg').hidden = !abgelehnt.length;
   const f = ich && geteilt[0];
-  $('frage').hidden = !f;
-  if (f) { $('frage').dataset.kennung = f.kennung; $('frageBild').src = 'data:image/jpeg;base64,' + f.bild; $('frageText').textContent = 'Geteiltes Foto als ' + ich.name + ' senden?'; }
-  else $('frageBild').removeAttribute('src');
+  $('pFrage').hidden = !f;
+  if (f) { $('pFrage').dataset.kennung = f.kennung; $('pFrageBild').src = 'data:image/jpeg;base64,' + f.bild; $('pFrageText').textContent = 'Geteiltes Foto als ' + ich.name + ' senden?'; }
+  else $('pFrageBild').removeAttribute('src');
   return meine;
 }
 
 async function beantworte(senden) {
-  const kennung = $('frage').dataset.kennung, von = ich && ich.id;
+  const kennung = $('pFrage').dataset.kennung, von = ich && ich.id;
   if (!von) return;
   await speicher('readwrite', s => {
     if (!senden) return s.delete(kennung);
     const a = s.get(kennung);
-    a.onsuccess = () => { if (a.result && !a.result.von) s.put({ ...a.result, von }); };
+    a.onsuccess = () => { if (a.result && !a.result.von) { s.put({ ...a.result, von }); BEISPIEL.geteiltesFoto(a.result.bild); } };
     return a;
   });
   await zeigeStand(); await sendeWartende();
@@ -195,35 +225,89 @@ async function sendeWartende() {
     }
   } catch (e) { melde(e.message + ' Das Foto bleibt gemerkt.'); }
   finally { sendet = false; await zeigeStand(); }
-  if (gesendet && ich) await lade();
+  if (gesendet && ich) { melde(gesendet === 1 ? 'Foto ist beim Probe-Server angekommen.' : gesendet + ' Fotos sind beim Probe-Server angekommen.'); await lade(); }
 }
 
-$('abmelden').addEventListener('click', () => { localStorage.removeItem(GEMERKT); zeigeAnmeldung(); melde('Abgemeldet.'); zeigeStand(); });
-$('anmelden').addEventListener('click', () => geheZuGoogle(false));
-$('frageJa').addEventListener('click', () => beantworte(true));
-$('frageNein').addEventListener('click', () => beantworte(false));
-$('abgelehntWeg').addEventListener('click', async () => {
+/* Die Kamera der Oberfläche läuft in einem Rahmen über der Seite. */
+function kamerafenster() {
+  schliesseKamera();
+  const r = document.createElement('iframe');
+  r.id = 'pKamera'; r.title = 'Dokument scannen'; r.allow = 'camera';
+  document.body.append(r);
+  r.contentWindow.close = () => r.remove();
+  r.contentWindow.focus();
+  return r.contentWindow;
+}
+function schliesseKamera() { const r = $('pKamera'); if (r) r.remove(); }
+
+/* Zurück-Taste: schließt erst, was offen ist, und führt dann zur Übersicht. Jede offene Ebene hat ihren Eintrag im Verlauf. */
+const SCHICHTEN = [['zuschnitt', 'zuAbbrechen'], ['termin', 'tAbbrechen'], ['frage', 'fAbbrechen'], ['helfer', 'hZu'], ['detail', 'zurueck']];
+let gehtZurueck = false;
+/* Die Knöpfe, die offene Ebenen schließen, die oberste zuerst */
+function ebenen() {
+  const kamera = $('pKamera'), ort = document.documentElement.getAttribute('data-ort');
+  return [kamera && { click: () => (kamera.contentDocument.getElementById('fertig') || { click: schliesseKamera }).click() },
+    ...SCHICHTEN.map(([id, knopf]) => !$(id).hidden && $(knopf)), ort && ort !== 'start' && document.querySelector('nav [data-seite="start"]')].filter(Boolean);
+}
+const imVerlauf = () => (history.state && history.state.ebenen) || 0;
+function pflegeVerlauf() {
+  if (gehtZurueck) return;
+  const soll = ebenen().length, ist = imVerlauf();
+  for (let n = ist + 1; n <= soll; n++) history.pushState({ ebenen: n }, '');
+  if (soll < ist) { gehtZurueck = true; history.go(soll - ist); }
+}
+function zurueckGedrueckt() {
+  if (gehtZurueck) { gehtZurueck = false; return pflegeVerlauf(); }
+  ebenen().slice(0, Math.max(0, ebenen().length - imVerlauf())).forEach(k => k.click());
+}
+
+/* Brücke: Die Oberfläche spricht mit google.script.run. Hier antwortet das Beispielregister. */
+function verbindeOberflaeche() {
+  const laeufer = (ok, nein) => new Proxy({}, { get: (_, name) => name === 'withSuccessHandler' ? f => laeufer(f, nein) : name === 'withFailureHandler' ? f => laeufer(ok, f) :
+    (...angaben) => { offen.then(() => new Promise(r => setTimeout(r, 120))).then(() => BEISPIEL[name](...structuredClone(angaben))).then(structuredClone).then(ok, nein); } });
+  window.google = { script: { run: laeufer(() => {}, () => {}) } };
+  // Beispiele haben keine Datei bei Google
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.href.startsWith('https://platform.claude.com/')) return;
+    e.preventDefault();
+    melde('In der Probe gibt es dazu keine Datei bei Google.');
+  });
+  const beobachter = new MutationObserver(() => {
+    $('pStand').hidden = document.documentElement.getAttribute('data-ort') !== 'neu';
+    pflegeVerlauf();
+  });
+  beobachter.observe(document.documentElement, { attributes: true, attributeFilter: ['data-ort'] });
+  beobachter.observe(document.body, { childList: true });
+  SCHICHTEN.forEach(([id]) => beobachter.observe($(id), { attributes: true, attributeFilter: ['hidden'] }));
+  window.addEventListener('popstate', zurueckGedrueckt);
+}
+
+// Beim Abmelden neu laden, damit nichts von der bisherigen Person im Speicher bleibt
+$('pAbmelden').addEventListener('click', () => { localStorage.removeItem(GEMERKT); leere(); location.replace('./'); });
+$('pAnmelden').addEventListener('click', () => geheZuGoogle(false));
+$('pFrageJa').addEventListener('click', () => beantworte(true));
+$('pFrageNein').addEventListener('click', () => beantworte(false));
+$('pAbgelehntWeg').addEventListener('click', async () => {
   const von = ich && ich.id;
   for (const w of await speicher('readonly', s => s.getAll())) if (w.abgelehnt && w.von === von) await speicher('readwrite', s => s.delete(w.kennung));
   await zeigeStand();
 });
-// Zwei Wege, weil Androids Bildauswahl keine Kamera anbietet
-for (const [knopf, feld] of [['aufnehmen', 'kamera'], ['foto', 'datei']]) {
-  $(knopf).addEventListener('click', () => $(feld).click());
-  $(feld).addEventListener('change', e => { const d = e.target.files[0]; e.target.value = ''; if (d) nimmAuf(d); });
-}
 window.addEventListener('online', sendeWartende);
 
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   const antwort = holeAntwort();
+  zeigeTor(true); verbindeOberflaeche();
   if (!PROBE.clientId || !PROBE.adresse) return melde('Die Probe ist noch nicht eingerichtet.');
   if ('caches' in window) await merkeGeteilte();
   if (antwort && antwort.ausweis) return meldeAn(antwort.ausweis);
   // Wer schon angemeldet war, wird beim Öffnen ohne Nachfrage wieder angemeldet. Klappt das nicht, erscheint der Knopf.
   if (!antwort && localStorage.getItem(GEMERKT) && await netzGeht()) return geheZuGoogle(true);
   zeigeAnmeldung();
-  if (antwort) melde(antwort.fehler);
+  melde(antwort ? antwort.fehler : '');
   if (!navigator.onLine) melde('Kein Netz. Aufnahmen aus „Teilen“ werden gemerkt.');
   await sendeWartende();
+})();
+return { merke, bilderAus, ausFotos: ja => { selbstGebaut = ja; }, melde, kamerafenster };
 })();
