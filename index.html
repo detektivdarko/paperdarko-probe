@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d1b3a">
+<title>PaperDarko Probe</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="symbol-192.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1d1b3a; color: #f3eefc; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  header img { width: 48px; height: 48px; image-rendering: pixelated; }
+  h1 { font-size: 1.3rem; margin: 0; } h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .hinweis { color: #c3badf; margin: 0; }
+  .spalten { display: grid; gap: 14px; }
+  @media (min-width: 720px) { .spalten { grid-template-columns: 1fr 1fr; } }
+  section { background: #2a2752; border-radius: 12px; padding: 16px; }
+  ul { list-style: none; margin: 0; padding: 0; } li { padding: 8px 0; border-top: 1px solid #423d78; } li:first-child { border: 0; }
+  button { font: inherit; min-height: 48px; padding: 10px 16px; border: 0; border-radius: 10px; background: #ffc56b; color: #2a1d05; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .leise { background: #423d78; color: #f3eefc; } #abmelden { margin-left: auto; }
+  #frage, #abgelehntWeg { margin-bottom: 14px; } #frageBild { display: block; max-width: 100%; max-height: 240px; border-radius: 8px; }
+  #meldung { min-height: 1.5em; margin: 12px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="symbol-192.png" alt=""><div><h1>PaperDarko Probe</h1><p class="hinweis" id="wer">Nur Testdaten</p></div><button id="abmelden" class="leise" hidden>Abmelden</button></header>
+  <div id="anmelden"></div>
+  <p id="meldung" role="status"></p>
+  <p class="hinweis" id="wartet"></p>
+  <button id="abgelehntWeg" class="leise" hidden>Abgelehnte Fotos verwerfen</button>
+  <section id="frage" hidden>
+    <h2 id="frageText"></h2>
+    <img id="frageBild" alt="Vorschau des geteilten Fotos">
+    <p><button id="frageJa">Senden</button> <button id="frageNein" class="leise">Verwerfen</button></p>
+  </section>
+  <div class="spalten" id="inhalt" hidden>
+    <section><h2>Beispieldokumente</h2><ul id="liste"></ul></section>
+    <section>
+      <h2>Foto senden</h2>
+      <input type="file" id="datei" accept="image/*" hidden>
+      <button id="foto">Foto aufnehmen oder auswählen</button>
+      <h2 style="margin-top:16px">Angekommen</h2><ul id="aufnahmen"></ul>
+    </section>
+  </div>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="https://accounts.google.com/gsi/client" async onload="anmeldungBereit()"></script>
+</body>
+</html>

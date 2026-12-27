@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "PaperDarko Probe",
+  "short_name": "PD Probe",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d1b3a",
+  "theme_color": "#1d1b3a",
+  "icons": [
+    { "src": "symbol-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "symbol-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "share_target": {
+    "action": "./teilen",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "datei", "accept": ["image/*", ".jpg", ".jpeg", ".png"] }] }
+  }
+}
