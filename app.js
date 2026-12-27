@@ -4,11 +4,34 @@ let ausweis = null, ich = null, uhr = 0, sendet = false;
 const ENDGUELTIG = ['UNGUELTIG', 'ZU_GROSS'];
 const melde = text => { $('meldung').textContent = text; };
 
-/* Anmeldung: Google gibt der Seite einen Ausweis, der eine Stunde gilt. Er bleibt nur im Arbeitsspeicher. */
-function anmeldungBereit() {
-  if (!PROBE.clientId || !PROBE.adresse) return melde('Die Probe ist noch nicht eingerichtet.');
-  google.accounts.id.initialize({ client_id: PROBE.clientId, auto_select: true, callback: a => meldeAn(a.credential) });
-  zeigeAnmeldung();
+/* Anmeldung: Die ganze Seite geht zu Google und kommt mit einem Ausweis zurück, der eine Stunde gilt.
+   Googles eigenes Anmeldefenster bleibt in installierten Apps weiß, weil es die App nicht mehr findet.
+   Der Ausweis bleibt nur im Arbeitsspeicher. */
+const HIER = location.origin + location.pathname.replace(/[^/]*$/, '');
+const GEMERKT = 'probe-angemeldet', ANFRAGE = 'probe-anfrage';
+const zufall = () => crypto.randomUUID() + crypto.randomUUID();
+
+function geheZuGoogle(still) {
+  const anfrage = { zustand: zufall(), einmal: zufall(), still: !!still };
+  sessionStorage.setItem(ANFRAGE, JSON.stringify(anfrage));
+  const angaben = { client_id: PROBE.clientId, redirect_uri: HIER, response_type: 'id_token', scope: 'openid email profile',
+    state: anfrage.zustand, nonce: anfrage.einmal, hl: 'de', prompt: still ? 'none' : 'select_account' };
+  if (still) angaben.login_hint = localStorage.getItem(GEMERKT);
+  location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams(angaben));
+}
+/* Liest Googles Antwort aus der Adresse und entfernt sie dort sofort. Gilt nur, wenn sie zur eigenen Anfrage passt. */
+function holeAntwort() {
+  const teile = new URLSearchParams(location.hash.slice(1));
+  if (location.search || location.hash) history.replaceState(null, '', './');
+  if (!teile.has('id_token') && !teile.has('error')) return null;
+  let anfrage = null, d = null;
+  try { anfrage = JSON.parse(sessionStorage.getItem(ANFRAGE)); } catch (e) {}
+  sessionStorage.removeItem(ANFRAGE);
+  if (!anfrage || !anfrage.zustand || teile.get('state') !== anfrage.zustand) return { fehler: 'Die Anmeldung passte nicht zu dieser App. Bitte noch einmal.' };
+  if (teile.has('error')) return { fehler: anfrage.still ? '' : 'Die Anmeldung wurde abgebrochen.' };
+  const neu = teile.get('id_token');
+  try { d = leseAusweis(neu); } catch (e) {}
+  return d && d.nonce === anfrage.einmal ? { ausweis: neu } : { fehler: 'Die Anmeldung passte nicht zu dieser App. Bitte noch einmal.' };
 }
 /* Nur zum Anzeigen und Zuordnen gelesen. Ob der Ausweis echt ist, entscheidet allein der Unterbau. */
 function leseAusweis(a) {
@@ -19,6 +42,7 @@ function meldeAn(neu) {
   leere();
   const d = leseAusweis(neu);
   ausweis = neu; ich = { id: d.sub, name: d.given_name || d.email };
+  localStorage.setItem(GEMERKT, d.sub);
   uhr = setTimeout(() => { zeigeAnmeldung(); melde('Bitte melde dich neu an.'); }, Math.max(0, d.exp * 1000 - Date.now()));
   $('abmelden').hidden = false;
   melde(''); lade();
@@ -33,9 +57,6 @@ function leere() {
 function zeigeAnmeldung() {
   leere();
   $('anmelden').hidden = false;
-  if (!window.google || !google.accounts) return;
-  google.accounts.id.renderButton($('anmelden'), { theme: 'filled_blue', size: 'large', locale: 'de' });
-  google.accounts.id.prompt();
 }
 
 /* text/plain hält die Anfrage einfach: Apps Script beantwortet keine Vorab-Anfragen des Browsers. */
@@ -170,7 +191,8 @@ async function sendeWartende() {
   if (gesendet && ich) await lade();
 }
 
-$('abmelden').addEventListener('click', () => { google.accounts.id.disableAutoSelect(); zeigeAnmeldung(); melde('Abgemeldet.'); zeigeStand(); });
+$('abmelden').addEventListener('click', () => { localStorage.removeItem(GEMERKT); zeigeAnmeldung(); melde('Abgemeldet.'); zeigeStand(); });
+$('anmelden').addEventListener('click', () => geheZuGoogle(false));
 $('frageJa').addEventListener('click', () => beantworte(true));
 $('frageNein').addEventListener('click', () => beantworte(false));
 $('abgelehntWeg').addEventListener('click', async () => {
@@ -184,8 +206,14 @@ window.addEventListener('online', sendeWartende);
 
 (async () => {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-  if (location.search) history.replaceState(null, '', './');
+  const antwort = holeAntwort();
+  if (!PROBE.clientId || !PROBE.adresse) return melde('Die Probe ist noch nicht eingerichtet.');
   if ('caches' in window) await merkeGeteilte();
+  if (antwort && antwort.ausweis) return meldeAn(antwort.ausweis);
+  // Wer schon angemeldet war, wird beim Öffnen ohne Nachfrage wieder angemeldet. Klappt das nicht, erscheint der Knopf.
+  if (!antwort && navigator.onLine && localStorage.getItem(GEMERKT)) return geheZuGoogle(true);
+  zeigeAnmeldung();
+  if (antwort) melde(antwort.fehler);
   if (!navigator.onLine) melde('Kein Netz. Aufnahmen aus „Teilen“ werden gemerkt.');
   await sendeWartende();
 })();

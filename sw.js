@@ -1,4 +1,4 @@
-const LAGER = 'probe-1', GETEILT = 'probe-geteilt';
+const LAGER = 'probe-2', GETEILT = 'probe-geteilt';
 const DATEIEN = ['./', 'config.js', 'app.js', 'manifest.webmanifest', 'symbol-192.png', 'symbol-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
