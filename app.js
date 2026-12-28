@@ -269,7 +269,8 @@ function verbindeOberflaeche() {
   // Beispiele haben keine Datei bei Google
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]');
-    if (!a || a.href.startsWith('https://platform.claude.com/')) return;
+    // Der Export bietet seine Datei als Download aus dem Arbeitsspeicher an
+    if (!a || a.href.startsWith('https://platform.claude.com/') || (a.protocol === 'blob:' && a.hasAttribute('download'))) return;
     e.preventDefault();
     melde('In der Probe gibt es dazu keine Datei bei Google.');
   });

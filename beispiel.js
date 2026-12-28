@@ -62,7 +62,7 @@ window.BEISPIEL = (() => {
   let mailFragen = [{ id: 'm1', von: 'Onlineshop Beispiel <rechnung@shop.example>', betreff: 'Deine Rechnung', datum: tag(-1), grund: 'neu', url: '#' }];
   let staende = [], stand = null;
   const abbild = (am, vorher) => { const s = { id: 's' + (staende.length + 1), am, zeit: am + ' ' + (vorher || '12:00'), vorher: vorher || '', docs: kopie(docs), einst: JSON.stringify(einst) }; staende.unshift(s); return s; };
-  stand = abbild(tag(-3)); stand.docs = stand.docs.slice(0, -2);
+  stand = abbild(tag(-1)); stand.docs = stand.docs.slice(0, -2);
 
   /* ---- Rechnen wie der Server ---- */
   function naechste(bis, monate) {
@@ -189,6 +189,35 @@ window.BEISPIEL = (() => {
     return c.toDataURL('image/png');
   }
 
+  /* ---- Auf dem Gerät speichern ---- */
+  const SPEICHERN = [['Nummer', 'nummer'], ['Dokumentdatum', 'dokumentdatum'], ['Kategorie', 'kategorie'], ['Absender', 'absender'], ['Titel', 'titel'], ['Zusammenfassung', 'zusammenfassung'],
+    ['Betrag', 'betrag'], ['Frist', 'frist'], ['Was ist zu tun', 'fristText'], ['Frist erledigt am', 'fristErledigt'], ['Kündigen bis', 'kuendigenBis'], ['Gekündigt am', 'gekuendigtAm'],
+    ['Referenznummern', 'referenznummern'], ['Schlagworte', 'schlagworte'], ['Ablageort', 'ablageort'], ['Status', 'status'], ['Notiz', 'notiz']];
+  /* Eine Seite Text als PDF. Zeichen außerhalb von Latin-1 kennt die eingebaute Schrift nicht. */
+  function textPdf(zeilen) {
+    const latin = t => t.replace(/[–—]/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, '?').replace(/[\\()]/g, '\\$&');
+    const inhalt = 'BT /F1 12 Tf 60 770 Td 20 TL ' + zeilen.flatMap(z => z.match(/.{1,75}(\s|$)|.{1,75}/g) || ['']).slice(0, 34).map(z => '(' + latin(z.trim()) + ') Tj T*').join(' ') + ' ET';
+    const teile = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+      '<< /Length ' + inhalt.length + ' >>\nstream\n' + inhalt + '\nendstream', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+    let s = '%PDF-1.4\n';
+    const stellen = teile.map((t, n) => { const p = s.length; s += (n + 1) + ' 0 obj\n' + t + '\nendobj\n'; return p; }), start = s.length;
+    return btoa(s + 'xref\n0 6\n0000000000 65535 f \n' + stellen.map(p => pad(p, 10) + ' 00000 n \n').join('') + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF');
+  }
+  function speichernListe(filter) {
+    const l = filter && filter.nummer ? docs.filter(d => d.nummer === filter.nummer) : suche(filter).treffer.map(k => finde(k.nummer));
+    if (!l.length) fehler('Dazu gibt es keine Dokumente.');
+    return { teile: l.flatMap(d => [0, ...d.nachtraege.map(x => x.n)].map(n => [d.nummer, n])), kopf: SPEICHERN.map(s => s[0]), zeilen: l.map(d => SPEICHERN.map(s => d[s[1]])) };
+  }
+  function speichernDatei([nr, n]) {
+    const d = docs.find(x => x.nummer === nr), nachtrag = d && n ? d.nachtraege.find(x => x.n === n) : null;
+    if (!d || (n && !nachtrag)) return { fehlt: true };
+    const name = [nr, n ? 'Nachtrag ' + n : d.kategorie, d.absender].join('_');
+    if (!n && d.bild) return { name: name + '.jpg', daten: d.bild.split(',')[1] };
+    return { name: name + '.pdf', daten: textPdf(['Erfundenes Beispiel aus der Probe von PaperDarko', '', nr + (n ? ', Nachtrag ' + n : ''), d.absender, deutsch(n ? nachtrag.am : d.dokumentdatum), '',
+      n ? nachtrag.titel : d.titel, '', n ? '' : d.zusammenfassung, !n && d.betrag ? 'Betrag: ' + d.betrag : '']) };
+  }
+
   /* ---- Aufnehmen ---- */
   function lege(name, base64, digital) {
     const bilder = window.PROBE_APP.bilderAus(base64);
@@ -231,7 +260,7 @@ window.BEISPIEL = (() => {
   }
 
   /* ---- Sicherung ---- */
-  const sicherung = () => ({ zeit: stand.zeit, n: stand.docs.length, hinweis: '', fehler: '', pc: tag(-3) + ' 12:05', naechste: tag(4), staende: staende.map(s => ({ id: s.id, am: s.am, vorher: s.vorher, neu: 0 })), ordner: '#',
+  const sicherung = () => ({ zeit: stand.zeit, n: stand.docs.length, hinweis: '', fehler: '', pc: tag(-3) + ' 12:05', naechste: tag(1), staende: staende.map(s => ({ id: s.id, am: s.am, vorher: s.vorher, neu: 0 })), ordner: '#',
     geloescht: weg.map(w => ({ nummer: w.doc.nummer, am: w.am, titel: w.doc.titel })) });
   const uhrzeit = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   function vergleich(id) {
@@ -247,6 +276,7 @@ window.BEISPIEL = (() => {
     apiOrdner: () => ({ fehler: fehlerDateien, wartend: eingang.length, mailFragen }),
     apiVorschau: nr => { const d = finde(nr); return d.bild || brief(d); },
     apiSpeichern: (nr, a) => { aendere(finde(nr), a); return detail(nr); },
+    apiSpeichernListe: speichernListe, apiSpeichernDateien: teile => teile.slice(0, 15).map(speichernDatei),
     apiDateinamen: () => true,
     apiAufPapier: nummern => { nummern.forEach(nr => { finde(nr).aufPapier = heute(); }); return true; },
     apiVerknuepfen: (nr, andere, an) => {

@@ -222,7 +222,7 @@
   /* Symbole */
   nav button::before, .haupt::before, .neben::before { content:""; flex:none; width:32px; height:32px; background:var(--i) center/32px 32px no-repeat; image-rendering:pixelated; }
   .haupt, .neben { --i:none; }
-  .neben:not([id]):not([data-erledigt]):not([data-erneut]):not([data-lesbar]):not([data-weg]):not([data-pdfweg]):not([data-katweg])::before, #zuAbbrechen::before, #verbinden::before, #katNeu::before, #anhangAus::before, #anhaengen::before, #loeschen::before, #fAbbrechen::before, #doch::before, #fKnoepfe .haupt::before { display:none; }
+  .neben:not([id]):not([data-erledigt]):not([data-erneut]):not([data-lesbar]):not([data-weg]):not([data-pdfweg]):not([data-katweg])::before, #zuAbbrechen::before, #verbinden::before, #katNeu::before, #anhangAus::before, #anhaengen::before, #loeschen::before, #fAbbrechen::before, #doch::before, #zipEins::before, #zipTreffer::before, #fKnoepfe .haupt::before { display:none; }
   [data-seite=start] { --i:var(--i-uebersicht); --g:var(--g-abend); }
   [data-seite=zutun] { --i:var(--i-zutun); --g:var(--g-rosa); }
   [data-seite=suche] { --i:var(--i-suche); --g:var(--g-nacht); }
@@ -233,7 +233,7 @@
   #scanKnopf::before, #hochladen::before { width:64px; height:64px; background-size:64px 64px; }
   #hochladen { --i:var(--i-ablegen); --g:var(--g-warm); }
   #fotoKnopf { --i:var(--i-neu); --g:var(--g-warm); }
-  #dateiKnopf, #export { --i:var(--i-zutun); --g:var(--g-rosa); }
+  #dateiKnopf, #export, #zipAlle { --i:var(--i-zutun); --g:var(--g-rosa); }
   #pruefen, #neuPruefen { --i:var(--i-ablegen); --g:var(--g-warm); }
   #speichern, #merkSpeichern, #einstSpeichern { --i:var(--i-speichern); --g:var(--g-abend); }
   [data-erledigt], [data-lesbar], #alleAbhaken, #zuFertig, #fristKnopf.haupt { --i:var(--i-erledigt); --g:var(--g-salbei); }
@@ -396,7 +396,7 @@
   .haupt:active, .neben:active, .chip:active, .kachel:active, .karte:active { transform:scale(.97); }
   .haupt::before, .neben::before { content:""; flex:none; width:20px; height:20px; background:currentColor; -webkit-mask:var(--sy) center/contain no-repeat; mask:var(--sy) center/contain no-repeat; }
   .haupt, .neben { --sy:none; }
-  .haupt:not(#scanKnopf):not(#hochladen):not(#export):not(#speichern):not(#merkSpeichern):not(#einstSpeichern):not(#zuFertig):not(#fristKnopf):not(#startNochmal):not(#ztNochmal):not(#nochmal):not(#tEintragen)::before,
+  .haupt:not(#scanKnopf):not(#hochladen):not(#export):not(#zipAlle):not(#speichern):not(#merkSpeichern):not(#einstSpeichern):not(#zuFertig):not(#fristKnopf):not(#startNochmal):not(#ztNochmal):not(#nochmal):not(#tEintragen)::before,
   .neben:not(#fotoKnopf):not(#dateiKnopf):not(#pruefen):not(#neuPruefen):not(#alleAbhaken):not(#fristKnopf):not(#filterLeeren):not(#sJetzt):not([data-erledigt]):not([data-lesbar]):not([data-erneut]):not([data-weg]):not([data-pdfweg]):not([data-katweg]):not([data-termin])::before { display:none; }
   #scanKnopf, #hochladen { min-height:62px; font-size:1.12rem; }
   #scanKnopf::before, #hochladen::before { width:26px; height:26px; }
@@ -423,7 +423,7 @@
   /* Symbole */
   [data-seite=start] { --sy:var(--y-haus); } [data-seite=zutun] { --sy:var(--y-todo); } [data-seite=suche] { --sy:var(--y-such); } [data-seite=neu], #fotoKnopf { --sy:var(--y-kam); } [data-seite=mehr] { --sy:var(--y-mehr); }
   #scanKnopf { --sy:var(--y-scan); } #dateiKnopf { --sy:var(--y-datei); } #export { --sy:var(--y-tabelle); } #hochladen { --sy:var(--y-box); } #pruefen, #neuPruefen { --sy:var(--y-ein); }
-  #speichern, #merkSpeichern, #einstSpeichern, #sJetzt { --sy:var(--y-sichern); }
+  #speichern, #merkSpeichern, #einstSpeichern, #sJetzt, #zipAlle { --sy:var(--y-sichern); }
   [data-erledigt], [data-lesbar], #alleAbhaken, #zuFertig, #fristKnopf.haupt { --sy:var(--y-ok); }
   [data-erneut], #startNochmal, #ztNochmal, #nochmal, #fristKnopf.neben { --sy:var(--y-nochmal); }
   #filterLeeren, [data-weg], [data-pdfweg], [data-katweg] { --sy:var(--y-weg); }
@@ -671,7 +671,7 @@
   #pTor { position:fixed; inset:0; z-index:50; display:flex; padding:24px; overflow:auto; background:#1d1b3a; color:#f3eefc; font:16px/1.5 system-ui,sans-serif; text-align:center; }
   #pTor > div { margin:auto; max-width:360px; }
   #pTor img { image-rendering:pixelated; }
-  #pTor h1 { font:700 1.5rem/1.2 system-ui,sans-serif; margin:12px 0 4px; color:inherit; }
+  #pTor h1 { font:700 1.5rem/1.2 system-ui,sans-serif; margin:12px 0 4px; color:inherit; justify-content:center; text-align:center; }
   #pTor h1::before { content:none; }
   #pTor p { margin:12px 0; color:#d5cdec; }
   #pTor button { font:inherit; font-weight:600; min-height:48px; padding:10px 20px; border:0; border-radius:10px; background:#ffc56b; color:#2a1d05; cursor:pointer; }
@@ -746,6 +746,7 @@
       <button class="neben" id="filterLeeren">Filter leeren</button>
     </div>
     <div class="info" id="info"></div>
+    <button class="neben" id="zipTreffer" style="margin:0 0 12px" hidden></button>
     <div id="liste"></div>
   </section>
 
@@ -1530,6 +1531,7 @@
     $('fKnoepfe').innerHTML = knoepfe.map(function(k) { return '<button class="haupt">' + esc(k[0]) + '</button>'; }).join('');
     melde($('fMeldung'), '');
     $('fAbbrechen').disabled = false;
+    $('fAbbrechen').textContent = 'Abbrechen';
     alle('#fKnoepfe button', function(b, n) {
       b.onclick = function() {
         var sperre = function(an) { o.laeuft = an; alle('#frage button, #frage input', function(x) { x.disabled = an; }); };
@@ -1545,8 +1547,9 @@
     $('frage').hidden = false;
     $('frage').scrollTop = 0;
     $('fAbbrechen').focus();
+    return o;
   }
-  function frageZu() { if (frageOffen && frageOffen.laeuft) return; frageOffen = null; $('frage').hidden = true; }
+  function frageZu() { if (frageOffen && frageOffen.laeuft) return; if (frageOffen && frageOffen.aufraeumen) frageOffen.aufraeumen(); frageOffen = null; $('frage').hidden = true; }
   $('fAbbrechen').onclick = frageZu;
 
   function geloeschtHtml(nr, hinweis) {
@@ -1584,6 +1587,160 @@
           $('doch').onclick = function() { holeZurueck(d.nummer, this, $('dochMeldung'), function() { if (offeneNr === d.nummer) oeffne(d.nummer); }); };
         }, fehler);
       }]]);
+  }
+
+  // ---- Dokumente auf dem Gerät speichern ----
+  var ZIP_TEIL = 500 * 1024 * 1024; // darüber lieber mehrere ZIP-Dateien
+  var crcTafel = null;
+  function crc32(b) {
+    if (!crcTafel) {
+      crcTafel = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) { var w = n; for (var k = 0; k < 8; k++) w = w & 1 ? (w >>> 1) ^ 0xEDB88320 : w >>> 1; crcTafel[n] = w; }
+    }
+    var c = -1;
+    for (var i = 0; i < b.length; i++) c = crcTafel[(c ^ b[i]) & 255] ^ (c >>> 8);
+    return (c ^ -1) >>> 0;
+  }
+  function utf8(t) { return new TextEncoder().encode(t); }
+  function zipEintrag(name, bytes) { return { name: name, groesse: bytes.length, crc: crc32(bytes), daten: new Blob([bytes]) }; }
+  /** Packt Einträge ohne Verkleinern, denn PDF und Fotos sind schon klein gerechnet. */
+  function zip(eintraege, typ) {
+    var j = new Date(), zeit = j.getHours() << 11 | j.getMinutes() << 5 | j.getSeconds() >> 1, tag = (j.getFullYear() - 1980) << 9 | (j.getMonth() + 1) << 5 | j.getDate();
+    var teile = [], verzeichnis = [], stelle = 0, laenge = 0;
+    /** felder = [Anzahl Bytes, Wert], kleinstes Byte zuerst */
+    var kopf = function(felder) {
+      var b = [];
+      felder.forEach(function(f) { for (var i = 0; i < f[0]; i++) b.push(Math.floor(f[1] / Math.pow(256, i)) & 255); });
+      return new Uint8Array(b);
+    };
+    eintraege.forEach(function(e) {
+      var name = utf8(e.name), gemeinsam = [[2, 20], [2, 0x0800], [2, 0], [2, zeit], [2, tag], [4, e.crc], [4, e.groesse], [4, e.groesse], [2, name.length], [2, 0]];
+      teile.push(kopf([[4, 0x04034b50]].concat(gemeinsam)), name, e.daten);
+      verzeichnis.push(kopf([[4, 0x02014b50], [2, 20]].concat(gemeinsam, [[2, 0], [2, 0], [2, 0], [4, 0], [4, stelle]])), name);
+      stelle += 30 + name.length + e.groesse;
+      laenge += 46 + name.length;
+    });
+    return new Blob(teile.concat(verzeichnis, [kopf([[4, 0x06054b50], [2, 0], [2, 0], [2, eintraege.length], [2, eintraege.length], [4, laenge], [4, stelle], [2, 0]])]), { type: typ });
+  }
+  /** Kleine Excel-Datei. Alles steht als Text darin, also ohne Formeln und ohne umgedeutete Nummern. */
+  function excel(zeilen) {
+    var xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', art = 'http://schemas.openxmlformats.org/', paket = 'application/vnd.openxmlformats-';
+    var beziehung = function(typ, ziel) {
+      return xml + '<Relationships xmlns="' + art + 'package/2006/relationships"><Relationship Id="rId1" Type="' + art + 'officeDocument/2006/relationships/' + typ + '" Target="' + ziel + '"/></Relationships>';
+    };
+    var blatt = xml + '<worksheet xmlns="' + art + 'spreadsheetml/2006/main"><cols><col min="1" max="' + zeilen[0].length + '" width="22" customWidth="1"/></cols><sheetData>' + zeilen.map(function(z) {
+      return '<row>' + z.map(function(w) {
+        return '<c t="inlineStr"><is><t xml:space="preserve">' + esc(String(w).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').slice(0, 32000)) + '</t></is></c>'; }).join('') + '</row>';
+    }).join('') + '</sheetData></worksheet>';
+    return zip([
+      ['[Content_Types].xml', xml + '<Types xmlns="' + art + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="' + paket + 'officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="' + paket + 'officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+      ['_rels/.rels', beziehung('officeDocument', 'xl/workbook.xml')],
+      ['xl/workbook.xml', xml + '<workbook xmlns="' + art + 'spreadsheetml/2006/main" xmlns:r="' + art + 'officeDocument/2006/relationships"><sheets><sheet name="Dokumente" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+      ['xl/_rels/workbook.xml.rels', beziehung('worksheet', 'worksheets/sheet1.xml')],
+      ['xl/worksheets/sheet1.xml', blatt]
+    ].map(function(d) { return zipEintrag(d[0], utf8(d[1])); }), paket + 'officedocument.spreadsheetml.sheet');
+  }
+
+  function megabyte(n) { return n < 1e5 ? 'unter 0,1 MB' : komma(n / 1e6, n < 1e7 ? 1 : 0) + ' MB'; }
+  /** Holt die Dateien zum Filter (siehe apiSpeichernListe) und bietet sie zum Speichern an. Schließen bricht ab. */
+  function speichereDateien(titel, filter) {
+    var o = frage(titel, '<p id="zStand">Suche die Dokumente …</p><div class="fuell"><i id="zBalken" style="width:0"></i></div><p class="meta">Lass diese Seite so lange offen. In PaperDarko ändert sich nichts.</p>', []);
+    var offen = function() { return frageOffen === o; };
+    var liste, warten = [], einzeln = [], laufen = 0, fertig = 0, dateien = {}, probleme = [], namen = {}, angehalten = false;
+
+    /** Name in der ZIP-Datei: ohne verbotene Zeichen, keiner doppelt */
+    var pfad = function(nr, name) {
+      name = String(name).replace(/[\\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/, '') || nr;
+      var p = nr.slice(0, 4) + '/' + name, n = 1;
+      while (namen[p.toLowerCase()]) { n++; p = nr.slice(0, 4) + '/' + name.replace(/(\.[A-Za-z0-9]+)?$/, ' (' + n + ')$1'); }
+      namen[p.toLowerCase()] = true;
+      return p;
+    };
+    var bezeichnung = function(t) { return t[0] + (t[1] ? ', Nachtrag ' + t[1] : ''); };
+    var angekommen = function(t, d) {
+      if (d.daten !== undefined) {
+        var roh = atob(d.daten), bytes = new Uint8Array(roh.length);
+        for (var i = 0; i < roh.length; i++) bytes[i] = roh.charCodeAt(i);
+        (dateien[t[0]] = dateien[t[0]] || []).push({ n: t[1], e: zipEintrag(pfad(t[0], d.name), bytes) });
+      } else if (d.fehler && !d.endgueltig && (t[2] = (t[2] || 0) + 1) < 3) { warten.push(t); return; }
+      else probleme.push(bezeichnung(t) + (d.zuGross ? ' (zu groß, bitte in Google Drive herunterladen)' : d.fehlt ? ' (Datei nicht gefunden)' : ' (' + d.fehler + ')'));
+      fertig++;
+    };
+    var hole = function(stapel, versuch) {
+      ruf('apiSpeichernDateien', [stapel.map(function(t) { return [t[0], t[1]]; })], function(erg) {
+        if (!offen()) return;
+        laufen--;
+        erg.forEach(function(d, n) { angekommen(stapel[n], d); });
+        warten = stapel.slice(erg.length).concat(warten);
+        weiter();
+      }, function(e) {
+        if (!offen()) return;
+        if (versuch < 3) { setTimeout(function() { if (offen()) hole(stapel, versuch + 1); }, versuch * 2000); return; }
+        // Liegt es an der Verbindung oder an einer Datei? Ein Aufruf ohne Dateien zeigt es.
+        ruf('apiSpeichernDateien', [[]], function() {
+          if (!offen()) return;
+          laufen--;
+          if (stapel.length > 1) einzeln = einzeln.concat(stapel);
+          else angekommen(stapel[0], { fehler: 'Google liefert die Datei nicht', endgueltig: true });
+          weiter();
+        }, function() {
+          if (!offen()) return;
+          laufen--;
+          if (stapel.length > 1) warten = stapel.concat(warten); else einzeln = stapel.concat(einzeln);
+          angehalten = true;
+          melde($('fMeldung'), 'Es ging nicht weiter: ' + text(e), true);
+          $('fKnoepfe').innerHTML = '<button class="haupt">Weiter versuchen</button>';
+          $('fKnoepfe').firstChild.onclick = function() { angehalten = false; $('fKnoepfe').innerHTML = ''; melde($('fMeldung'), ''); weiter(); };
+        });
+      });
+    };
+    var weiter = function() {
+      $('zStand').textContent = fertig + ' von ' + liste.teile.length + (liste.teile.length === 1 ? ' Datei' : ' Dateien') + ' geholt …';
+      $('zBalken').style.width = (100 * fertig / liste.teile.length) + '%';
+      while (!angehalten && warten.length + einzeln.length && laufen < 3) { laufen++; hole(warten.length ? warten.splice(0, 15) : einzeln.splice(0, 1), 1); }
+      if (!warten.length && !einzeln.length && !laufen) packen();
+    };
+    var packen = function() {
+      var alleE = [], groesse = 0, heute = new Date(), z2 = function(n) { return ('0' + n).slice(-2); };
+      var zeilen = liste.zeilen.map(function(z) {
+        var d = (dateien[z[0]] || []).sort(function(a, b) { return a.n - b.n; }).map(function(x) { return x.e; });
+        alleE = alleE.concat(d);
+        return z.concat(d.map(function(e) { return e.name; }).join('\n'));
+      });
+      var pakete = [], stand = heute.getFullYear() + '-' + z2(heute.getMonth() + 1) + '-' + z2(heute.getDate());
+      var anbieten = function() {
+        var links = pakete.map(function(p) { groesse += p.blob.size; return { name: p.name, groesse: p.blob.size, url: URL.createObjectURL(p.blob) }; });
+        o.aufraeumen = function() { setTimeout(function() { links.forEach(function(l) { URL.revokeObjectURL(l.url); }); }, 60000); };
+        $('fText').innerHTML = '<p>' + (alleE.length ? alleE.length + (alleE.length === 1 ? ' Datei ist' : ' Dateien sind') + ' bereit, ' + megabyte(groesse) + '.' : 'Es ließ sich keine Datei holen.') + '</p>' +
+          links.map(function(l) { return '<a class="dateilink" href="' + l.url + '" download="' + esc(l.name) + '">' + (links.length > 1 ? esc(l.name) : 'Jetzt speichern') + '</a>'; }).join('') +
+          (links.length ? '<p class="meta">Du findest ' + (links.length > 1 ? 'sie' : 'die Datei') + ' danach bei den Downloads und kannst sie überall hin kopieren. Ein Passwort hat sie nicht.</p>' : '') +
+          (probleme.length ? '<p class="fehler">Nicht dabei: ' + esc(probleme.slice(0, 20).join(', ')) + (probleme.length > 20 ? ' und ' + (probleme.length - 20) + ' weitere' : '') + '</p>' : '');
+        $('fAbbrechen').textContent = 'Schließen';
+      };
+      if (!alleE.length) { anbieten(); return; }
+      if (alleE.length === 1 && filter.nummer) { pakete.push({ name: alleE[0].name.slice(5), blob: alleE[0].daten }); anbieten(); return; }
+      $('zStand').textContent = 'Packe alles zusammen …';
+      excel([liste.kopf.concat('Dateien')].concat(zeilen)).arrayBuffer().then(function(b) {
+        if (!offen()) return;
+        var gruppen = [[zipEintrag('Verzeichnis.xlsx', new Uint8Array(b))]], summe = 0;
+        alleE.forEach(function(e) {
+          if (summe && summe + e.groesse > ZIP_TEIL) { gruppen.push([]); summe = 0; }
+          gruppen[gruppen.length - 1].push(e);
+          summe += e.groesse;
+        });
+        gruppen.forEach(function(g, n) {
+          pakete.push({ name: 'PaperDarko ' + (filter.nummer || stand) + (gruppen.length > 1 ? ' Teil ' + (n + 1) + ' von ' + gruppen.length : '') + '.zip', blob: zip(g, 'application/zip') });
+        });
+        anbieten();
+      }).catch(function(e) { if (offen()) melde($('fMeldung'), 'Fehler: ' + text(e), true); });
+    };
+    ruf('apiSpeichernListe', [filter], function(l) {
+      if (!offen()) return;
+      liste = l;
+      warten = l.teile.slice();
+      weiter();
+    }, function(e) { if (offen()) { $('fText').innerHTML = ''; melde($('fMeldung'), text(e), true); } });
   }
 
   // ---- Nachträge: weitere Seiten unter derselben Nummer ----
@@ -1870,6 +2027,8 @@
     var t = erg.anzahl === 1 ? '1 Treffer' : erg.anzahl + ' Treffer';
     if (erg.anzahl > erg.treffer.length) t += ' (die ersten ' + erg.treffer.length + ' werden gezeigt)';
     $('info').textContent = erg.anzahl ? t : 'Nichts gefunden.';
+    $('zipTreffer').hidden = !erg.anzahl;
+    $('zipTreffer').textContent = erg.anzahl === 1 ? 'Treffer auf diesem Gerät speichern' : 'Alle ' + erg.anzahl + ' auf diesem Gerät speichern';
     $('liste').innerHTML = erg.treffer.map(function(d) {
       bekannt[d.nummer] = d;
       return '<div class="karte' + (d.status && d.status !== 'aktiv' ? ' inaktiv' : '') + '" data-nr="' + esc(d.nummer) + '" tabindex="0">' +
@@ -1929,6 +2088,7 @@
     Object.keys(FILTER).forEach(function(f) { zustand[FILTER[f]] = ''; $(f).value = ''; });
     filterZeichen(); suchen();
   };
+  $('zipTreffer').onclick = function() { speichereDateien('Treffer speichern', JSON.parse(JSON.stringify(zustand))); };
   $('liste').onclick = function(ev) {
     var k = ev.target.closest('.karte');
     if (k) oeffne(k.getAttribute('data-nr'));
@@ -2029,7 +2189,7 @@
 
   function zeigeDetail(d) {
     var html = '<div id="vorschau">' + VORSCHAU_LAEDT + '</div>';
-    if (d.datei) html += '<a class="dateilink" href="' + esc(d.datei) + '" target="_blank" rel="noopener">Datei öffnen</a>';
+    if (d.datei) html += '<a class="dateilink" href="' + esc(d.datei) + '" target="_blank" rel="noopener">Datei öffnen</a><button class="neben" id="zipEins" style="margin:0 0 12px">Auf diesem Gerät speichern</button>';
     html += '<div class="box"><div class="titel" style="font-size:1.1rem">' + esc(d.titel) + '</div>' +
       '<p class="meta" style="margin:6px 0 10px">' + esc(d.zusammenfassung) + '</p><dl>' +
       zeile('Kategorie', d.kategorie) + zeile('Absender', d.absender) + zeile('Datum', datumDe(d.dokumentdatum)) + zeile('Betrag', d.betrag) +
@@ -2067,6 +2227,7 @@
     if (d.loeschbar) html += '<button class="neben" id="loeschen">Dokument löschen</button>';
     $('dInhalt').innerHTML = html;
     zeigeVorschau(d.nummer);
+    if (d.datei) $('zipEins').onclick = function() { speichereDateien(d.nummer + ' speichern', { nummer: d.nummer }); };
     if (d.datei) $('vorschau').onclick = function(ev) { if (ev.target.tagName === 'IMG') window.open(d.datei, '_blank', 'noopener'); };
 
     var vorher = {};
@@ -3002,7 +3163,7 @@
       '<div class="reihe"><span class="text">Register und Einstellungen</span><span class="rechts">' + (s.zeit ? esc(zeitDe(s.zeit)) + '<br>' + s.n + (s.n === 1 ? ' Dokument' : ' Dokumente') : 'noch nie') + '</span></div>' +
       '<div class="reihe"><span class="text">Kopie auf dem PC</span><span class="rechts">' + (s.pc ? esc(zeitDe(s.pc)) : 'noch nicht eingerichtet') + '</span></div>' +
       (s.fehler ? '<p class="fehler">Letzter Versuch: ' + esc(s.fehler) + '</p>' : '') + (s.hinweis ? '<p class="fehler">' + esc(s.hinweis) + '</p>' : '') +
-      '<p class="meta">PaperDarko sichert einmal pro Woche von allein' + (s.naechste ? ', das nächste Mal ab ' + esc(datumDe(s.naechste)) : '') +
+      '<p class="meta">PaperDarko sichert jeden Tag von allein' + (s.naechste ? ', das nächste Mal ab ' + esc(datumDe(s.naechste)) : '') +
         '. Die Stände liegen im <a href="' + esc(s.ordner) + '" target="_blank" rel="noopener">Ordner Sicherung</a>.</p>' +
       '<div class="knoepfe"><button class="neben" id="sJetzt">Jetzt sichern</button></div>' +
       (s.staende.length ? '<details style="margin-top:8px"><summary>Etwas zurückholen</summary>' +
@@ -3102,6 +3263,10 @@
     $('s-mehr').innerHTML = ALLE_KLAPP +
       '<h2>Verbrauch</h2><div class="box" id="verbrauch"><p class="meta" style="margin:0">Lade …</p></div>' +
       '<h2>Sicherung</h2><div class="box" id="sicherung"><p class="meta" style="margin:0">Lade …</p></div>' +
+      '<h2>Dokumente speichern</h2><div class="box"><p class="meta" style="margin-top:0">Lädt deine Dokumente als ZIP-Datei auf dieses Gerät, mit einer Liste für Excel. Einzelne Dokumente speicherst du in ihrer Ansicht, eine genauere Auswahl unter „Suchen“.</p>' +
+        auswahl('zJahr', 'Jahr der Nummer', [['', 'Alle Jahre']].concat(meta.jahre.map(function(j) { return [j, j]; })), '') +
+        auswahl('zKat', 'Kategorie', [['', 'Alle Kategorien']].concat(meta.alleKategorien.map(function(k) { return [k, k]; })), '') +
+        haken('zAlte', 'Auch ersetzte und ungültige', true) + '<button class="haupt" id="zipAlle">Als ZIP speichern</button></div>' +
       '<h2>Steuer-Export</h2><div class="box"><p class="meta" style="margin-top:0">Alle Dokumente eines Jahres als neue Google-Tabelle mit Beträgen und Links, im Ordner Papierkram.</p>' +
         (meta.dokumentjahre.length
           ? auswahl('xJahr', 'Jahr auf dem Dokument', meta.dokumentjahre.map(function(j) { return [j, j]; }), meta.dokumentjahre[0]) +
@@ -3134,6 +3299,7 @@
     stilAuswahlBereit();
     ladeVerbrauch();
     ladeSicherung(null, null, typeof danach === 'function' ? danach : null);
+    $('zipAlle').onclick = function() { speichereDateien('Dokumente speichern', { jahr: $('zJahr').value, kategorie: $('zKat').value, alle: $('zAlte').checked, richtung: 'auf' }); };
     if ($('export')) $('export').onclick = function() {
       var b = this, kats = [];
       alle('#xKat input:checked', function(c) { kats.push(c.value); });
