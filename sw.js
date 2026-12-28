@@ -1,11 +1,12 @@
-const LAGER = 'probe-6', GETEILT = 'probe-geteilt';
-const DATEIEN = ['./', 'config.js', 'app.js', 'beispiel.js', 'manifest.webmanifest', 'symbol-192.png', 'symbol-512.png'];
+const LAGER = 'probe-7', GETEILT = 'probe-geteilt';
+const DATEIEN = ['./', 'config.js', 'app.js', 'paperdarko.js', 'schriften.css', 'manifest.webmanifest', 'symbol-192.png', 'symbol-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(LAGER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(n => Promise.all(n.filter(x => x !== LAGER && x !== GETEILT).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 
 self.addEventListener('fetch', e => {
+  // Antworten des Unterbaus kommen von einer anderen Adresse und werden nie gemerkt
   const adresse = new URL(e.request.url);
   if (adresse.origin !== location.origin) return;
   if (e.request.method === 'POST' && adresse.pathname.endsWith('/teilen')) return e.respondWith(nimmGeteiltes(e.request));

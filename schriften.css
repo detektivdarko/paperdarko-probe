@@ -1,0 +1,6 @@
+/* Schriften der Stile, vom eigenen Server statt von Google Fonts. Lizenz: SIL OFL 1.1, siehe schriften-lizenz.txt */
+@font-face { font-family:Geist; src:url(schrift-geist.woff2) format("woff2"); font-weight:100 900; font-display:swap; }
+@font-face { font-family:"Instrument Sans"; src:url(schrift-instrument-sans.woff2) format("woff2"); font-weight:400 700; font-display:swap; }
+@font-face { font-family:Rubik; src:url(schrift-rubik.woff2) format("woff2"); font-weight:300 900; font-display:swap; }
+@font-face { font-family:Manrope; src:url(schrift-manrope.woff2) format("woff2"); font-weight:200 800; font-display:swap; }
+@font-face { font-family:Archivo; src:url(schrift-archivo.woff2) format("woff2"); font-weight:100 900; font-display:swap; }
