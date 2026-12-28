@@ -73,7 +73,9 @@
   .meldung { font-size:.9rem; margin-top:8px; min-height:1em; }
   .fehler { color:var(--rot); }
   @media (max-width:480px) { nav button { font-size:.86rem; } }
-  .kacheln { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:10px; }
+  .kacheln { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:10px; }
+  .kachel { display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; } /* Zahlen auf einer Höhe, auch wenn eine Beschriftung umbricht */
+  @media (min-width:620px) { .kacheln { grid-template-columns:repeat(4,minmax(0,1fr)); } }
   .drei { grid-template-columns:repeat(3,1fr); }
   .kachel { background:var(--flaeche); border:1px solid var(--rand); border-radius:12px; padding:12px 14px; text-align:left; color:var(--grau); font-size:.9rem; }
   .kachel b { display:block; font-size:1.7rem; line-height:1.2; color:var(--text); }
@@ -82,16 +84,24 @@
   @media (min-width:700px) { .spalten { grid-template-columns:1fr 1fr; } }
   .spalten > * { min-width:0; }
   .rechts { white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; font-size:.95rem; }
+  /* Ladebalken: .lade läuft, solange etwas dauert. Mit .mit zeigt die Breite von .lb, wie weit es ist. #laedt klebt oben am Rand. */
+  .lade { display:block; position:relative; width:100%; max-width:440px; height:8px; margin:9px 0 10px; border-radius:4px; background:var(--kat); overflow:hidden; }
+  .lade .lb { display:block; width:100%; height:100%; border-radius:inherit; background:var(--akzent); animation:l-lauf 1.3s infinite ease-in-out; }
+  .lade.mit .lb { animation:l-puls 1.4s infinite ease-in-out; transition:width .4s; }
+  .lade.halt .lb { animation:none; }
+  #laedt { position:fixed; top:0; left:0; right:0; z-index:30; max-width:none; height:6px; margin:0; border:0; border-radius:0; box-shadow:none; }
+  @keyframes l-lauf { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+  @keyframes l-puls { 50% { opacity:.6; } }
   .fuell { height:12px; border-radius:6px; background:var(--kat); margin:10px 0 6px; overflow:hidden; }
   .fuell i { display:block; height:100%; background:var(--akzent); }
   .monate { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; align-items:end; margin-top:10px; text-align:center; font-size:.85rem; color:var(--grau); }
   .monate i { display:block; background:var(--akzent); border-radius:4px 4px 0 0; margin:3px 0 5px; }
+  #ziehfeld.an { outline:3px dashed var(--akzent); outline-offset:3px; }
+  @media (hover:none), (pointer:coarse) { .nurMaus { display:none; } }
   .balken { display:grid; grid-template-columns:minmax(0,9.5em) 1fr 2em; gap:10px; align-items:center; width:100%; background:none; padding:6px 0; text-align:left; font-size:.95rem; }
   .balken span { overflow-wrap:anywhere; }
   .balken i { height:12px; min-width:3px; background:var(--akzent); border-radius:0 4px 4px 0; }
   .balken b { font-weight:normal; text-align:right; font-variant-numeric:tabular-nums; }
-  #laedt { position:fixed; top:0; left:0; right:0; height:3px; z-index:30; background:linear-gradient(90deg,transparent,var(--akzent),transparent) 0 0/40% 100% no-repeat; animation:laedt 1.1s linear infinite; }
-  @keyframes laedt { from { background-position:-60% 0; } to { background-position:160% 0; } }
   #zuschnitt { position:fixed; inset:0; z-index:20; background:#14181c; color:#e6eaee; display:flex; flex-direction:column; }
   #zuFlaeche { flex:1; min-height:0; position:relative; margin:22px; }
   #zuBild { position:absolute; touch-action:none; }
@@ -133,6 +143,15 @@
   .aenderung { font-size:.88rem; color:var(--grau); overflow-wrap:anywhere; }
   .aenderung b { color:var(--text); }
   @media (min-width:900px) { #helfer { justify-content:flex-end; padding:0 20px 20px; } #helfer .box { max-width:420px; border-radius:16px; } }
+  /* Breites Fenster mit offenem Dokument: links die Seite, rechts das Dokument. Beide Hälften scrollen für sich. */
+  .weit, .doppelt #zurueck .eng { display:none; }
+  .doppelt #zurueck .weit { display:inline; }
+  .doppelt { overflow:hidden; }
+  .doppelt body { width:50%; height:100vh; overflow-y:auto; }
+  .doppelt #detail { left:50%; border-left:max(1px,var(--dick,1px)) solid var(--rand); overscroll-behavior:contain; }
+  .doppelt #helferKnopf { right:calc(50% + 24px); }
+  .doppelt #helfer { padding-right:calc(50% + 24px); }
+  @media (max-width:1499px) { .doppelt .spalten { grid-template-columns:minmax(0,1fr); } .doppelt .kacheln:not(.drei) { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   .alleklapp { display:flex; justify-content:flex-end; margin-bottom:10px; }
   /* Tier im Helfer: Kopf im Knopf, ganzes Tier im Fenster, der Titel ist seine Sprechblase */
   #helferKnopf .hkopf { display:none; position:absolute; inset:0; overflow:hidden; border-radius:inherit; }
@@ -254,6 +273,12 @@
 
   .fuell, .fuell i, .monate i, .balken i { border-radius:0; }
   .fuell { border:2px solid var(--umriss); height:16px; }
+  .lade { height:26px; padding:2px 4px; border:2px solid var(--umriss); border-radius:0; }
+  .lade .lb { border-radius:0; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h2v1h-2z'/%3E%3Cpath d='M5 0h2v1h-2z'/%3E%3Cpath d='M2 1h2v1h-2z'/%3E%3Cpath d='M5 1h2v1h-2z'/%3E%3Cpath d='M0 2h1v1h-1z'/%3E%3Cpath d='M8 2h1v1h-1z'/%3E%3Cpath d='M0 3h2v1h-2z'/%3E%3Cpath d='M3 3h3v1h-3z'/%3E%3Cpath d='M7 3h2v1h-2z'/%3E%3Cpath d='M0 4h1v1h-1z'/%3E%3Cpath d='M2 4h5v1h-5z'/%3E%3Cpath d='M8 4h1v1h-1z'/%3E%3Cpath d='M2 5h5v1h-5z'/%3E%3Cpath d='M1 6h7v1h-7z'/%3E%3Cpath d='M1 7h7v1h-7z'/%3E%3Cpath d='M2 8h2v1h-2z'/%3E%3Cpath d='M5 8h2v1h-2z'/%3E%3C/svg%3E") 0 50%/10% 18px repeat-x; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 9' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h2v1h-2z'/%3E%3Cpath d='M5 0h2v1h-2z'/%3E%3Cpath d='M2 1h2v1h-2z'/%3E%3Cpath d='M5 1h2v1h-2z'/%3E%3Cpath d='M0 2h1v1h-1z'/%3E%3Cpath d='M8 2h1v1h-1z'/%3E%3Cpath d='M0 3h2v1h-2z'/%3E%3Cpath d='M3 3h3v1h-3z'/%3E%3Cpath d='M7 3h2v1h-2z'/%3E%3Cpath d='M0 4h1v1h-1z'/%3E%3Cpath d='M2 4h5v1h-5z'/%3E%3Cpath d='M8 4h1v1h-1z'/%3E%3Cpath d='M2 5h5v1h-5z'/%3E%3Cpath d='M1 6h7v1h-7z'/%3E%3Cpath d='M1 7h7v1h-7z'/%3E%3Cpath d='M2 8h2v1h-2z'/%3E%3Cpath d='M5 8h2v1h-2z'/%3E%3C/svg%3E") 0 50%/10% 18px repeat-x; animation:x-tapp 2.6s steps(10) infinite; }
+  .lade.mit .lb { -webkit-mask-size:22px 18px; mask-size:22px 18px; -webkit-mask-repeat:round no-repeat; mask-repeat:round no-repeat; animation:l-puls 1s steps(2) infinite; transition:none; }
+  #laedt { height:8px; padding:0; border:0; }
+  #laedt .lb { -webkit-mask:none; mask:none; background:repeating-linear-gradient(90deg,var(--akzent) 0 12px,transparent 12px 16px); }
+  @keyframes x-tapp { 0% { clip-path:inset(0 100% 0 0); } 60% { clip-path:inset(0); } 100% { clip-path:inset(0 0 0 100%); } }
   @media (max-width:480px) { nav button { font-size:min(1.25rem,4.15vw); } }
   @media (max-width:480px) { header { padding:10px 8px; } }
 
@@ -294,12 +319,10 @@
   input[type=checkbox]:checked { animation:x-haken .3s steps(3); }
   @keyframes x-haken { 40% { transform:scale(1.4); } }
 
-  /* Eingang prüfen: Die Kiste ruckelt, ein Ladebalken füllt sich in Blöcken */
+  /* Eingang prüfen: Die Kiste ruckelt */
   #pruefen, #neuPruefen { position:relative; }
   #pruefen:disabled, #neuPruefen:disabled { filter:none; opacity:1; }
   #pruefen:disabled::before, #neuPruefen:disabled::before { animation:x-huepf .5s steps(4) infinite; }
-  #pruefen:disabled::after, #neuPruefen:disabled::after { content:""; position:absolute; left:0; right:0; bottom:0; height:6px; background:repeating-linear-gradient(90deg,var(--schrift) 0 10px,transparent 10px 14px); animation:x-laden 1.6s steps(10) infinite; }
-  @keyframes x-laden { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
   .geht { overflow:hidden; pointer-events:none; }
   .geht .auf { text-decoration:line-through; opacity:.6; }
 
@@ -313,7 +336,8 @@
   @keyframes x-ruck { 50% { transform:translateY(6px); } }
   @keyframes x-wort { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
 
-  :root[data-ruhig] *:not(#laedt), :root[data-ruhig] *::before, :root[data-ruhig] *::after { animation:none !important; transition:none !important; }
+  :root[data-ruhig] *:not(.lb), :root[data-ruhig] *::before, :root[data-ruhig] *::after { animation:none !important; transition:none !important; }
+  :root[data-ruhig] .lade:not(.halt) .lb { animation:l-puls 2.4s infinite ease-in-out !important; transition:none !important; }
   :root[data-ruhig][data-dunkel="1"] #tier::before, :root[data-ruhig][data-dunkel="1"] #tier::after { opacity:1; }
 
   /* Helfer: Die Katze sitzt im Knopf und im Fenster, nachts wacht sie dafür auf */
@@ -467,8 +491,6 @@
   #detail:not([hidden]), #termin:not([hidden]) .box, #frage:not([hidden]) .box, #helfer:not([hidden]) .box { animation:s-hoch .26s cubic-bezier(.2,.9,.3,1); }
   @keyframes s-hoch { from { opacity:0; transform:translateY(40px); } }
   #pruefen:disabled, #neuPruefen:disabled { opacity:1; }
-  #pruefen:disabled::after, #neuPruefen:disabled::after { content:""; position:absolute; left:0; bottom:0; width:100%; height:4px; background:var(--akzent); animation:p-linie 1.3s infinite ease-in-out; }
-  @keyframes p-linie { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
   .geht { overflow:hidden; pointer-events:none; }
   .geht .auf { text-decoration:line-through; opacity:.6; }
 
@@ -513,8 +535,6 @@
   @keyframes s-mappe { from { transform:translateY(80px); } }
   [data-stil=register] #pruefen:disabled::before, [data-stil=register] #neuPruefen:disabled::before { animation:p-blatt .4s infinite; }
   @keyframes p-blatt { 50% { transform:rotateX(90deg); } }
-  [data-stil=register] #pruefen:disabled::after, [data-stil=register] #neuPruefen:disabled::after { height:7px; background:linear-gradient(90deg,#ffd35c 20%,#ff9d8a 0 40%,#8fd0f5 0 60%,#a5dfb4 0 80%,#d3bdf2 0); animation:p-reg 1.6s steps(5) infinite; }
-  @keyframes p-reg { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
   [data-stil=register] #tier { transition:left 1.1s cubic-bezier(.4,0,.3,1); }
   :root[data-stil=register][data-dunkel="1"] #tier { left:calc(50% - 38px); }
   @media (min-width:900px) { :root[data-stil=register][data-dunkel="1"] #tier { left:max(0px,calc(50% - 488px)); } }
@@ -548,7 +568,6 @@
   [data-stil=kacheln] #detail:not([hidden]), [data-stil=kacheln] #termin:not([hidden]) .box, [data-stil=kacheln] #frage:not([hidden]) .box, [data-stil=kacheln] #helfer:not([hidden]) .box { animation:s-plopp2 .34s cubic-bezier(.3,1.4,.5,1); }
   @keyframes s-plopp2 { from { opacity:0; transform:scale(.9); } }
   [data-stil=kacheln] #pruefen:disabled::before, [data-stil=kacheln] #neuPruefen:disabled::before { animation:p-huepf .37s infinite alternate cubic-bezier(.3,0,.4,1); }
-  [data-stil=kacheln] #pruefen:disabled::after, [data-stil=kacheln] #neuPruefen:disabled::after { display:none; }
   @keyframes p-huepf { to { transform:translateY(-9px) scale(1.15); } }
   [data-stil=kacheln] .froh .w { animation:t-ruessel .9s; }
   @keyframes t-ruessel { 40%,70% { transform:rotate(105deg); } 55% { transform:rotate(85deg); } }
@@ -573,7 +592,6 @@
   [data-stil=milchglas] section:not([hidden]) { animation:s-nebel .5s; }
   @keyframes s-nebel { from { opacity:0; filter:blur(10px); } }
   [data-stil=milchglas] #detail:not([hidden]), [data-stil=milchglas] #termin:not([hidden]) .box, [data-stil=milchglas] #frage:not([hidden]) .box, [data-stil=milchglas] #helfer:not([hidden]) .box { animation:s-nebel .45s; }
-  [data-stil=milchglas] #pruefen:disabled::after, [data-stil=milchglas] #neuPruefen:disabled::after { height:100%; background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%); animation-duration:1.5s; animation-timing-function:linear; }
   [data-stil=milchglas] #tier { transition:transform 1.2s; }
   :root[data-stil=milchglas][data-dunkel="1"] #tier { transform:translateY(9px); }
   [data-stil=milchglas] #tier svg { animation:t-treib 5s infinite ease-in-out; }
@@ -604,8 +622,6 @@
   [data-stil=plakat] section:not([hidden]) { animation:s-knall .26s cubic-bezier(.2,1.4,.4,1); }
   @keyframes s-knall { from { transform:translateX(60px) rotate(2.5deg); } }
   [data-stil=plakat] #detail:not([hidden]), [data-stil=plakat] #termin:not([hidden]) .box, [data-stil=plakat] #frage:not([hidden]) .box, [data-stil=plakat] #helfer:not([hidden]) .box { animation:s-knall .26s cubic-bezier(.2,1.4,.4,1); }
-  [data-stil=plakat] #pruefen:disabled::after, [data-stil=plakat] #neuPruefen:disabled::after { height:9px; width:calc(100% + 23px); background:repeating-linear-gradient(90deg,var(--akzent) 0 11px,var(--rand) 11px 22px); transform:none; animation:p-streif .5s linear infinite; }
-  @keyframes p-streif { to { transform:translateX(-22px); } }
   [data-stil=plakat] #land { --strich:#111; }
   [data-stil=plakat] #land .so, [data-stil=plakat] #land .mo { stroke:#111; stroke-width:3; stroke-linejoin:round; }
   [data-stil=plakat] #tier { width:158px; height:119px; left:6px; }
@@ -652,8 +668,43 @@
   :root[data-stil=plakat][data-helfer=denkt] #helferTier .w { animation:h-kau 1s infinite; }
   @keyframes h-kau { 0%,100% { transform:rotate(-2deg); } 50% { transform:rotate(-16deg); } }
 
+  /* Ladebalken: Fokus dünner Strich, Register Karteireiter, Kacheln Gummiball, Milchglas Wasser im Glasrohr, Plakat Absperrband */
+  [data-stil=fokus] .lade { height:4px; border-radius:2px; background:var(--l3); }
+  [data-stil=fokus] #laedt { height:4px; border-radius:0; }
+
+  [data-stil=register] .lade { height:22px; padding:4px 5px 0; border-radius:7px 7px 0 0; background:var(--flaeche); border-bottom:3px solid var(--akzent); }
+  [data-stil=register] .lade .lb { border-radius:0; background:repeating-linear-gradient(90deg,#f2b51d 0 30px,#f2796a 30px 60px,#4aa5e0 60px 90px,#52b174 90px 120px,#a585e0 120px 150px); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 14' preserveAspectRatio='none'%3E%3Cpath d='M1 14V5a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v9z'/%3E%3C/svg%3E") 0 0/30px 15px repeat-x; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 14' preserveAspectRatio='none'%3E%3Cpath d='M1 14V5a4 4 0 0 1 4-4h18a4 4 0 0 1 4 4v9z'/%3E%3C/svg%3E") 0 0/30px 15px repeat-x; animation:l-reiter 2.8s infinite cubic-bezier(.5,0,.4,1); }
+  [data-stil=register] .lade.mit .lb { animation:l-puls 1.4s infinite ease-in-out; }
+  [data-stil=register] #laedt { height:7px; padding:0; border:0; border-radius:0; }
+  [data-stil=register] #laedt .lb { -webkit-mask:none; mask:none; }
+  @keyframes l-reiter { 0% { clip-path:inset(0 100% 0 0); } 55%,70% { clip-path:inset(0); } 100% { clip-path:inset(100% 0 0 0); } }
+
+  [data-stil=kacheln] .lade { height:18px; padding:3px; border-radius:99px; }
+  [data-stil=kacheln] .lade .lb { animation:l-gummi 1s infinite alternate cubic-bezier(.6,0,.3,1); }
+  [data-stil=kacheln] .lade.mit .lb { min-width:12px; animation:l-puls 1.4s infinite ease-in-out; }
+  [data-stil=kacheln] #laedt { height:8px; padding:0; border-radius:0; }
+  [data-stil=kacheln] #laedt .lb { border-radius:99px; }
+  @keyframes l-gummi { 0% { margin-left:0; width:12%; } 50% { width:46%; } 100% { margin-left:88%; width:12%; } }
+
+  [data-stil=milchglas] .lade { height:20px; border-radius:99px; border:1px solid var(--kante); background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.08) 55%),var(--kat); }
+  [data-stil=milchglas] .lade .lb { border-radius:0; background:linear-gradient(90deg,#2f9db0,#5cc3cf); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 16' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q10 0 20 5T40 5V16H0z'/%3E%3C/svg%3E") 0 0/40px 100% repeat-x; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 16' preserveAspectRatio='none'%3E%3Cpath d='M0 5Q10 0 20 5T40 5V16H0z'/%3E%3C/svg%3E") 0 0/40px 100% repeat-x; animation:l-welle .9s infinite linear,l-flut 3.2s infinite ease-in-out; }
+  [data-stil=milchglas][data-dunkel="1"] .lade .lb { background:linear-gradient(90deg,#7fd6df,#d5f3f4); }
+  [data-stil=milchglas] .lade.mit .lb { animation:l-welle .9s infinite linear; }
+  [data-stil=milchglas] .lade.halt .lb { animation:none; }
+  [data-stil=milchglas] #laedt { height:7px; border:0; border-radius:0; }
+  @keyframes l-welle { to { -webkit-mask-position:40px 0; mask-position:40px 0; } }
+  @keyframes l-flut { 0%,100% { width:12%; } 50% { width:100%; } }
+
+  [data-stil=plakat] .lade { height:20px; border:2.5px solid var(--rand); border-radius:0; background:var(--flaeche); }
+  [data-stil=plakat] .lade .lb { border-radius:0; background:repeating-linear-gradient(-45deg,var(--akzent) 0 10px,#111 10px 20px) 0 0/28.284px 28.284px; animation:l-band .6s infinite linear; }
+  [data-stil=plakat] .lade.mit .lb { animation:l-band .6s infinite linear; border-right:2.5px solid var(--rand); }
+  [data-stil=plakat] .lade.halt .lb { animation:none; }
+  [data-stil=plakat] #laedt { height:9px; border:0; }
+  @keyframes l-band { to { background-position:28.284px 0; } }
+
   /* Animationen aus: in den Einstellungen oder am Gerät */
-  :root[data-ruhig] *:not(#laedt), :root[data-ruhig] *::before, :root[data-ruhig] *::after { animation:none !important; transition:none !important; }
+  :root[data-ruhig] *:not(.lb), :root[data-ruhig] *::before, :root[data-ruhig] *::after { animation:none !important; transition:none !important; }
+  :root[data-ruhig] .lade:not(.halt) .lb { animation:l-puls 2.4s infinite ease-in-out !important; transition:none !important; }
   /* App-Logo je Stil, erzeugt von logo.py */
   :root[data-stil=fokus] { --applogo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cg fill='%23fff' stroke='%231b1b1d' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7 17V10h7v7z'/%3E%3Cpath d='M22 17V8h7v9z' fill='%23d6401b' stroke='%23d6401b'/%3E%3Cpath d='M12 17V4h8l4 4v9z'/%3E%3Cpath d='M15.5 9.500h3M15.5 13h5' fill='none'/%3E%3Cpath d='M6 21v11h24V21'/%3E%3Cpath d='M4 16.500h28V21H4z'/%3E%3Cpath d='M14 26.500l3 3 5.5-5.5' fill='none' stroke='%23d6401b' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E"); }
   :root[data-stil=fokus][data-dunkel="1"] { --applogo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cg fill='%2317181a' stroke='%23f2f2f3' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7 17V10h7v7z'/%3E%3Cpath d='M22 17V8h7v9z' fill='%23ff7a55' stroke='%23ff7a55'/%3E%3Cpath d='M12 17V4h8l4 4v9z'/%3E%3Cpath d='M15.5 9.500h3M15.5 13h5' fill='none'/%3E%3Cpath d='M6 21v11h24V21'/%3E%3Cpath d='M4 16.500h28V21H4z'/%3E%3Cpath d='M14 26.500l3 3 5.5-5.5' fill='none' stroke='%23ff7a55' stroke-width='2.2'/%3E%3C/g%3E%3C/svg%3E"); }
@@ -666,6 +717,7 @@
   :root[data-stil=plakat] { --applogo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cg stroke='%23111' stroke-width='2.4' stroke-linejoin='miter'%3E%3Cpath d='M6 19V9h8v10z' fill='%235cb6ff'/%3E%3Cpath d='M22 19V7h8v12z' fill='%232f9e5b'/%3E%3Cpath d='M11.5 19V2.500h8l5 5V19z' fill='%23fff'/%3E%3Cpath d='M15 9h3M15 13h6' fill='none'/%3E%3Cpath d='M5 21h26v13H5z' fill='%23ff4b33'/%3E%3Cpath d='M2.5 16h31v6h-31z' fill='%23ff4b33'/%3E%3C/g%3E%3Cpath d='M12.5 27.500l4 3.5 7-6' fill='none' stroke='%23111' stroke-width='3.2'/%3E%3C/svg%3E"); }
   :root[data-stil=plakat][data-dunkel="1"] { --applogo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'%3E%3Cg stroke='%23fff' stroke-width='2.4' stroke-linejoin='miter'%3E%3Cpath d='M6 19V9h8v10z' fill='%235cb6ff'/%3E%3Cpath d='M22 19V7h8v12z' fill='%232f9e5b'/%3E%3Cpath d='M11.5 19V2.500h8l5 5V19z' fill='%2324248c'/%3E%3Cpath d='M15 9h3M15 13h6' fill='none'/%3E%3Cpath d='M5 21h26v13H5z' fill='%23ffd426'/%3E%3Cpath d='M2.5 16h31v6h-31z' fill='%23ffd426'/%3E%3C/g%3E%3Cpath d='M12.5 27.500l4 3.5 7-6' fill='none' stroke='%23111' stroke-width='3.2'/%3E%3C/svg%3E"); }
 </style>
+<style id="offenStil"></style>
 <style>
   /* Hülle der Probe: Anmeldung, Meldungen, Rückfrage zu geteilten Fotos. Alles mit p am Anfang gehört zu ihr. */
   #pTor { position:fixed; inset:0; z-index:50; display:flex; padding:24px; overflow:auto; background:#1d1b3a; color:#f3eefc; font:16px/1.5 system-ui,sans-serif; text-align:center; }
@@ -690,7 +742,7 @@
 <body>
 <div id="land" aria-hidden="true" hidden></div>
 <div id="tier" aria-hidden="true" hidden></div>
-<div id="laedt" hidden></div>
+<div id="laedt" class="lade" aria-hidden="true" hidden><i class="lb"></i></div>
 <header>
   <div class="kopfzeile"><h1>PaperDarko <small id="anzahl"></small></h1><button id="ansicht" aria-label="Ansicht wechseln"></button></div>
   <nav>
@@ -704,12 +756,12 @@
 </header>
 
 <main>
-  <section id="s-start"><div class="info">Lade …</div></section>
+  <section id="s-start"><div class="info">Lade …<span class="lade" aria-hidden="true"><i class="lb"></i></span></div></section>
 
   <section id="s-zutun" hidden>
     <div class="knoepfe" style="margin-top:0"><button class="neben klein" id="pruefen">Jetzt Eingang prüfen</button><button class="neben klein" style="margin-left:auto" data-alleklapp hidden></button></div>
     <div class="meldung" id="pruefMeldung" role="status"></div>
-    <div id="zuTun"><div class="info">Lade …</div></div>
+    <div id="zuTun"><div class="info">Lade …<span class="lade" aria-hidden="true"><i class="lb"></i></span></div></div>
   </section>
 
   <section id="s-suche" hidden>
@@ -752,7 +804,7 @@
 
   <section id="s-neu" hidden>
     <div class="box" id="anhangBox" hidden></div>
-    <div class="box">
+    <div class="box" id="ziehfeld">
       <strong id="neuKopf">Dokument aufnehmen</strong>
       <p class="meta">Halte die Kamera über das Blatt: Sie löst von selbst aus, sobald alle vier Ecken im Bild sind und du kurz stillhältst. Das Blatt wird gleich zugeschnitten und aufgehellt. Am besten geht es auf dunklem Untergrund. Mehrere Seiten werden ein Dokument, den Text liest danach Claude.</p>
       <input type="file" id="kamera" accept="image/*" capture="environment" hidden>
@@ -760,6 +812,7 @@
       <button class="haupt" id="scanKnopf">Automatisch scannen</button>
       <button class="neben" id="fotoKnopf">Seite fotografieren</button>
       <button class="neben" id="dateiKnopf">Bilder oder PDF auswählen</button>
+      <p class="meta nurMaus">Am PC kannst du Bilder und PDFs auch mit der Maus hierher ziehen.</p>
       <div id="seiten"></div>
       <label class="haken" id="digitalZeile"><input type="checkbox" id="nurDigital"> Nur digital, kein Papier für die Kiste</label>
       <button class="haupt" id="hochladen" disabled>Ablegen</button>
@@ -779,7 +832,7 @@
 </main>
 
 <div id="detail" hidden>
-  <div class="kopf"><button class="zurueck" id="zurueck">‹ Zurück</button><strong id="dNr"></strong></div>
+  <div class="kopf"><button class="zurueck" id="zurueck"><span class="eng">‹ Zurück</span><span class="weit">Schließen</span></button><strong id="dNr"></strong></div>
   <div class="inhalt" id="dInhalt"></div>
 </div>
 
@@ -877,15 +930,25 @@
   var offeneRufe = 0;
   /** ruf('apiX', [argumente], ok, fehler) */
   function ruf(name, args, ok, fehler) {
-    var fertig = function(f) { return function(x) { $('laedt').hidden = --offeneRufe < 1; f(x); }; };
+    var fertig = function(f, gut) { return function(x) { $('laedt').hidden = --offeneRufe < 1; f(x); if (gut) gleicheAb(name); }; };
     offeneRufe++;
     $('laedt').hidden = false;
-    var r = google.script.run.withSuccessHandler(fertig(ok)).withFailureHandler(fertig(fehler || zeigeFehler));
+    var r = google.script.run.withSuccessHandler(fertig(ok, true)).withFailureHandler(fertig(fehler || zeigeFehler));
     r[name].apply(r, args);
   }
+  var LADEBALKEN = '<span class="lade" aria-hidden="true"><i class="lb"></i></span>';
+  /** Text mit Ladebalken darunter. Mit anteil (0 bis 1) zeigt der Balken, wie weit es ist, sonst läuft er durch. */
+  function zeigeLaden(el, t, anteil) {
+    el.textContent = t;
+    el.insertAdjacentHTML('beforeend', LADEBALKEN);
+    if (anteil === undefined) return;
+    el.lastChild.className = 'lade mit';
+    el.lastChild.firstChild.style.width = anteil * 100 + '%';
+  }
+  /** Endet der Text auf „ …“, läuft noch etwas: Dann kommt der Ladebalken dazu. */
   function melde(el, t, istFehler) {
     el.className = 'meldung' + (istFehler ? ' fehler' : '');
-    el.textContent = t;
+    if (!istFehler && / …$/.test(t)) zeigeLaden(el, t); else el.textContent = t;
   }
   function zeigeFehler(e) {
     $('info').innerHTML = '<span class="fehler">Fehler: ' + esc(text(e)) + '</span>';
@@ -1340,7 +1403,9 @@
     document.documentElement.setAttribute('data-ort', s);
     zeigeMarke();
     ['start', 'zutun', 'suche', 'neu', 'mehr'].forEach(function(n) { $('s-' + n).hidden = n !== s; });
-    window.scrollTo(0, 0);
+    nachOben();
+    // Dateien lassen sich nur hineinziehen, wenn kein Dokument offen ist
+    if (s === 'neu' && istDoppelt() && !ungespeichert()) schliesse();
     if (!meta) return;
     if (s === 'zutun' || s === 'start') ladeZuTun();
     if (s === 'suche') suchen();
@@ -1443,11 +1508,16 @@
     }).join(''));
     html += abschnitt('Nachtrag ansehen', d.nachtraege.length, '<p class="meta">Ein Nachtrag nennt ein neues Datum oder ist noch nicht gelesen. Öffne das Dokument und antworte dort.</p>' +
       d.nachtraege.map(function(k) { return '<div class="reihe">' + auf(k) + '</div>'; }).join(''));
+    html += abschnitt('Original aussortieren', d.aussortieren.length, '<p class="meta">Diese Originale wolltest du nur bis zu diesem Tag aufheben. Tippe auf „Aussortiert“, wenn das Papier weg ist. Die Datei bleibt in PaperDarko.</p>' +
+      d.aussortieren.map(function(k) {
+        return '<div class="reihe">' + auf(k, '<div class="meta">' + esc(k.ablageort) + ' · bis ' + esc(datumDe(k.aufhebenBis)) + '</div>') +
+          '<button class="neben klein" data-aussortiert="' + esc(k.nummer) + '">Aussortiert</button></div>';
+      }).join(''), d.aussortieren.length > 8);
     html += abschnitt('Schlecht lesbar', d.schlecht.length, d.schlecht.map(function(k) {
       return '<div class="reihe">' + auf(k) + '<button class="neben klein" data-lesbar="' + esc(k.nummer) + '">Passt so</button></div>';
     }).join(''));
     html += '<div class="meldung" id="ztMeldung" role="status"></div>';
-    if (!hinweise.length && !d.fehler.length && !d.mailFragen.length && !d.pruefen.length && !d.datum.length && !d.nachtraege.length && !fragen.length && !d.papier.length && !d.naechste.length && !d.ueberfaellig.length && !d.schlecht.length) {
+    if (!hinweise.length && !d.fehler.length && !d.mailFragen.length && !d.pruefen.length && !d.datum.length && !d.nachtraege.length && !fragen.length && !d.papier.length && !d.naechste.length && !d.ueberfaellig.length && !d.aussortieren.length && !d.schlecht.length) {
       html += '<div class="info">Alles erledigt.</div>';
     }
     $('zuTun').innerHTML = html;
@@ -1645,7 +1715,7 @@
   function megabyte(n) { return n < 1e5 ? 'unter 0,1 MB' : komma(n / 1e6, n < 1e7 ? 1 : 0) + ' MB'; }
   /** Holt die Dateien zum Filter (siehe apiSpeichernListe) und bietet sie zum Speichern an. Schließen bricht ab. */
   function speichereDateien(titel, filter) {
-    var o = frage(titel, '<p id="zStand">Suche die Dokumente …</p><div class="fuell"><i id="zBalken" style="width:0"></i></div><p class="meta">Lass diese Seite so lange offen. In PaperDarko ändert sich nichts.</p>', []);
+    var o = frage(titel, '<p id="zStand">Suche die Dokumente …</p><div class="lade" aria-hidden="true"><i class="lb" id="zBalken"></i></div><p class="meta">Lass diese Seite so lange offen. In PaperDarko ändert sich nichts.</p>', []);
     var offen = function() { return frageOffen === o; };
     var liste, warten = [], einzeln = [], laufen = 0, fertig = 0, dateien = {}, probleme = [], namen = {}, angehalten = false;
 
@@ -1689,6 +1759,7 @@
           laufen--;
           if (stapel.length > 1) warten = stapel.concat(warten); else einzeln = stapel.concat(einzeln);
           angehalten = true;
+          $('zBalken').parentNode.className = 'lade mit halt';
           melde($('fMeldung'), 'Es ging nicht weiter: ' + text(e), true);
           $('fKnoepfe').innerHTML = '<button class="haupt">Weiter versuchen</button>';
           $('fKnoepfe').firstChild.onclick = function() { angehalten = false; $('fKnoepfe').innerHTML = ''; melde($('fMeldung'), ''); weiter(); };
@@ -1697,7 +1768,8 @@
     };
     var weiter = function() {
       $('zStand').textContent = fertig + ' von ' + liste.teile.length + (liste.teile.length === 1 ? ' Datei' : ' Dateien') + ' geholt …';
-      $('zBalken').style.width = (100 * fertig / liste.teile.length) + '%';
+      $('zBalken').parentNode.className = 'lade mit' + (angehalten ? ' halt' : '');
+      $('zBalken').style.width = Math.max(4, 100 * fertig / liste.teile.length) + '%';
       while (!angehalten && warten.length + einzeln.length && laufen < 3) { laufen++; hole(warten.length ? warten.splice(0, 15) : einzeln.splice(0, 1), 1); }
       if (!warten.length && !einzeln.length && !laufen) packen();
     };
@@ -1733,7 +1805,7 @@
           pakete.push({ name: 'PaperDarko ' + (filter.nummer || stand) + (gruppen.length > 1 ? ' Teil ' + (n + 1) + ' von ' + gruppen.length : '') + '.zip', blob: zip(g, 'application/zip') });
         });
         anbieten();
-      }).catch(function(e) { if (offen()) melde($('fMeldung'), 'Fehler: ' + text(e), true); });
+      }).catch(function(e) { if (offen()) { $('zBalken').parentNode.className = 'lade mit halt'; melde($('fMeldung'), 'Fehler: ' + text(e), true); } });
     };
     ruf('apiSpeichernListe', [filter], function(l) {
       if (!offen()) return;
@@ -1791,7 +1863,7 @@
       return '<div class="reihe umbruch"><a class="text" href="https://drive.google.com/file/d/' + esc(x.id) + '/view" target="_blank" rel="noopener">' + esc(x.titel || 'Nachtrag ' + x.n) +
         '<div class="meta">Nachtrag ' + x.n + ', angehängt am ' + esc(datumDe(x.am)) + (x.schlecht ? ', schlecht lesbar' : '') + '</div></a>' +
         '<div class="knoepfe rechtsbuendig">' + (x.gelesen ? '' : laeuft ? '<span class="meta">Claude liest …</span>' : '<button class="neben klein" data-lies="' + x.n + '">Text lesen</button>') +
-        (laeuft ? '' : '<button class="neben klein" data-nweg="' + x.n + '">Entfernen</button>') + '</div></div>' +
+        (laeuft ? '' : '<button class="neben klein" data-nweg="' + x.n + '">Entfernen</button>') + '</div></div>' + (laeuft ? LADEBALKEN : '') +
         (v.frist ? '<p>Neue Frist: <strong>' + esc(datumDe(v.frist.frist)) + '</strong>' + (v.frist.fristText ? ', ' + esc(v.frist.fristText) : '') + '. ' +
           (d.frist ? 'Bisher ' + esc(datumDe(d.frist)) + (d.fristText ? ', ' + esc(d.fristText) : '') + '. ' : '') + 'Übernehmen?</p><div class="knoepfe">' + knopf(x, 'frist', 1, 'Ja, übernehmen') + knopf(x, 'frist', 0, 'Nein') + '</div>' : '') +
         (v.kuendigung ? '<p>Kündigen bis: <strong>' + esc(datumDe(v.kuendigung.kuendigenBis)) + '</strong>. ' + (d.kuendigenBis ? 'Bisher ' + esc(datumDe(d.kuendigenBis)) + '. ' : '') +
@@ -1847,8 +1919,8 @@
         kachel(u.digital, 'nur digital', false, 'data-filter="{&quot;ort&quot;:&quot;digital&quot;}"') + '</div></div>';
     var rechts = box(u.fach.name, '<div class="fuell"><i style="width:' + Math.min(100, u.fach.belegt / u.fach.groesse * 100) + '%"></i></div><div class="meta">' +
         u.fach.belegt + ' von ' + u.fach.groesse + ' Nummern vergeben, davon ' + u.fach.papier + ' auf Papier</div>') +
-      box('Neue Dokumente pro Monat', '<div class="monate">' + u.monate.map(function(m) {
-        return '<div>' + m.anzahl + '<i style="height:' + Math.max(2, Math.round(m.anzahl / tt * 90)) + 'px"></i>' + MONATE[+m.monat.slice(5) - 1] + '</div>'; }).join('') + '</div>') +
+      box('Dokumente pro Monat', '<div class="monate">' + u.monate.map(function(m) {
+        return '<div>' + m.anzahl + '<i style="height:' + Math.max(2, Math.round(m.anzahl / tt * 90)) + 'px"></i>' + MONATE[+m.monat.slice(5) - 1] + '</div>'; }).join('') + '</div><p class="meta" style="margin-bottom:0">Es zählt das Datum auf dem Dokument.</p>') +
       box('Nach Kategorie', u.kategorien.map(function(k) {
         return '<button class="balken" data-filter="' + esc(JSON.stringify({ kategorie: k.name })) + '"><span>' + esc(k.name) + '</span><i style="width:' + k.anzahl / kt * 100 + '%"></i><b>' + k.anzahl + '</b></button>'; }).join(''));
     var fragenZahl = d.pruefen.length + d.datum.length + d.nachtraege.length + d.mailFragen.length;
@@ -1917,7 +1989,7 @@
 
   function ztFehler(e) {
     melde($('pruefMeldung'), 'Nicht gespeichert: ' + text(e), true);
-    window.scrollTo(0, 0);
+    nachOben();
     ladeZuTun();
   }
 
@@ -1974,6 +2046,7 @@
       mitAbgang(b, function() { ztWeg(['naechste', 'ueberfaellig'], a('erledigt'), 'apiSpeichern', [a('erledigt'), { fristErledigt: true }], imKalender && ladeZuTun); });
     }
     else if (a('papier')) mitAbgang(b, function() { hakeAb([a('papier')]); });
+    else if (a('aussortiert')) mitAbgang(b, function() { ztWeg(['aussortieren', 'papier'], a('aussortiert'), 'apiSpeichern', [a('aussortiert'), { ablageort: 'nur digital' }]); });
     else if (a('datum')) mitAbgang(b, function() { ztWeg(['datum'], a('lesbar'), 'apiSpeichern', [a('lesbar'), { datumOk: true }]); });
     else if (a('lesbar')) mitAbgang(b, function() { ztWeg(['schlecht'], a('lesbar'), 'apiSpeichern', [a('lesbar'), { lesbarkeitOk: true }]); });
     else if (a('mail')) {
@@ -2014,7 +2087,7 @@
     var meineNr = ++suchZaehler, schluessel = JSON.stringify(zustand);
     // Schon einmal gesucht: sofort zeigen und im Hintergrund auffrischen
     if (suchSpeicher[schluessel]) zeigeListe(suchSpeicher[schluessel]);
-    else $('info').textContent = 'Suche …';
+    else zeigeLaden($('info'), 'Suche …');
     ruf('apiSuchen', [zustand], function(erg) {
       var gleich = JSON.stringify(erg) === JSON.stringify(suchSpeicher[schluessel]);
       suchSpeicher[schluessel] = erg;
@@ -2104,18 +2177,67 @@
   var bildSpeicher = {};   // schon geladene Vorschaubilder
   var ungespeichert = function() { return false; };
 
+  // ---- Zwei Spalten auf breiten Fenstern ----
+  var BREIT = window.matchMedia('(min-width:1100px)');
+  function istDoppelt() { return document.documentElement.classList.contains('doppelt'); }
+  /** Seite an den Anfang. Mit zwei Spalten scrollt der body, sonst das Fenster. */
+  function nachOben() { window.scrollTo(0, 0); document.body.scrollTop = 0; }
+  /** Nach jedem Öffnen und Schließen: Spalten an oder aus, das offene Dokument links markieren */
+  function ordneSpalten() {
+    var an = offeneNr !== null && BREIT.matches;
+    if (an !== istDoppelt()) {
+      var y = an ? window.scrollY : document.body.scrollTop;
+      document.documentElement.classList.toggle('doppelt', an);
+      (an ? document.body : document.documentElement).scrollTop = y;
+      zeigeMarke();
+    }
+    var wahl = '[data-nr="' + String(offeneNr).replace(/[^\w-]/g, '') + '"]';
+    $('offenStil').textContent = an ? 'main .karte' + wahl + ', main .reihe:has(' + wahl + ') { box-shadow:inset 5px 0 0 var(--akzent); scroll-margin:130px 0 90px; } main .reihe:has(' + wahl + ') { padding-left:14px; }' : '';
+    var z = an && document.querySelector('section:not([hidden]) ' + wahl);
+    if (z) z.scrollIntoView({ block: 'nearest' });
+  }
+  BREIT.addEventListener('change', function() { if ($('offenStil')) ordneSpalten(); });
+
+  /** Beide Spalten zeigen dasselbe Dokument: Was die eine ändert, zeichnet auch die andere neu. */
+  function gleicheAb(name) {
+    if (!istDoppelt()) return;
+    if (geaendert) { geaendert = false; aktualisiere(); return; }
+    if (!/^api(Speichern|AufPapier|Termin|Pruefen|HelferAusfuehren|HelferZurueck|SicherungZurueckholen)$/.test(name)) return;
+    var nr = offeneNr;
+    ruf('apiDetail', [nr], function(d) {
+      if (offeneNr !== nr || JSON.stringify(d) === JSON.stringify(detailSpeicher[nr])) return;
+      detailSpeicher[nr] = d;
+      if (nachzeichnen) nachzeichnen(d, true);
+    }, function() {});
+  }
+
+  /** Links ein anderes Dokument gewählt, rechts steht noch Ungespeichertes: erst fragen */
+  function schuetzeEingaben(ev) {
+    if (!istDoppelt() || !ungespeichert() || (ev.type === 'keydown' && ev.key !== 'Enter')) return;
+    var b = ev.target.closest('main [data-nr]');
+    if (!b) return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    var nr = b.getAttribute('data-nr');
+    if (nr === offeneNr) return;
+    frage('Änderungen verwerfen?', '<p>Bei ' + esc(offeneNr) + ' hast du etwas geändert und noch nicht gespeichert.</p>', [['Verwerfen und ' + nr + ' öffnen', function(fertig) { fertig(); oeffne(nr); }]]);
+  }
+  document.addEventListener('click', schuetzeEingaben, true);
+  document.addEventListener('keydown', schuetzeEingaben, true);
+
   function oeffne(nr) {
     offeneNr = nr;
     ungespeichert = function() { return false; };
     $('dNr').textContent = nr;
     $('detail').hidden = false;
     $('detail').scrollTop = 0;
+    ordneSpalten();
     var alt = detailSpeicher[nr], k = bekannt[nr];
     if (alt) zeigeDetail(alt);
     else $('dInhalt').innerHTML = '<div id="vorschau">' + VORSCHAU_LAEDT + '</div>' + (k
       ? '<div class="box"><div class="titel" style="font-size:1.1rem">' + esc(k.titel) + '</div><p class="meta" style="margin:6px 0 10px">' + esc(k.zusammenfassung) +
         '</p><dl>' + zeile('Absender', k.absender) + zeile('Datum', datumDe(k.dokumentdatum)) + zeile('Betrag', k.betrag) + zeile('Ablageort', k.ablageort) + '</dl></div>' : '') +
-      '<div class="info">Lade den Rest …</div>';
+      '<div class="info">Lade den Rest …' + LADEBALKEN + '</div>';
     ladeVorschau(nr);
     ruf('apiDetail', [nr], function(d) {
       if (offeneNr !== nr) { detailSpeicher[nr] = d; return; }
@@ -2139,7 +2261,7 @@
     });
   }
 
-  var VORSCHAU_LAEDT = '<div class="info">Vorschau wird geladen …</div>';
+  var VORSCHAU_LAEDT = '<div class="info">Vorschau wird geladen …' + LADEBALKEN + '</div>';
 
   function zeigeVorschau(nr) {
     if (offeneNr !== nr || !$('vorschau') || !(nr in bildSpeicher)) return;
@@ -2157,10 +2279,36 @@
   function schliesse() {
     offeneNr = null;
     $('detail').hidden = true;
+    ordneSpalten();
     if (geaendert) { geaendert = false; aktualisiere(); }
   }
   $('zurueck').onclick = schliesse;
   document.addEventListener('keydown', function(ev) { if (ev.key !== 'Escape') return; if (terminOffen) terminZu(); else if (frageOffen) frageZu(); else if (offeneNr) schliesse(); });
+
+  // ---- Zurück-Taste: schließt das oberste Fenster, statt PaperDarko zu verlassen ----
+  // Jedes offene Fenster braucht einen Eintrag im Verlauf des Browsers. Schließt du es mit einem Knopf, bleibt der
+  // Eintrag liegen und gilt für das nächste Fenster. Die Taste tut dann höchstens einmal nichts.
+  var SCHICHTEN = ['zuschnitt', 'helfer', 'termin', 'frage', 'detail'], verlaufStelle = 0;
+  function offeneSchichten() { return SCHICHTEN.filter(function(s) { return !$(s).hidden; }).length; }
+  function schliesseOberste() {
+    if (!$('zuschnitt').hidden) schliesseZuschnitt();
+    else if (!$('helfer').hidden) helferZu();
+    else if (terminOffen) terminZu();
+    else if (frageOffen) frageZu();
+    else if (offeneNr) schliesse();
+  }
+  function verlaufNachziehen() {
+    while (verlaufStelle < offeneSchichten()) google.script.history.push({ stelle: ++verlaufStelle });
+  }
+  if (window.google && google.script && google.script.history) {
+    google.script.history.setChangeHandler(function(ev) {
+      var neu = ev && ev.state && ev.state.stelle || 0, zurueck = neu < verlaufStelle;
+      verlaufStelle = neu;
+      if (zurueck) schliesseOberste();
+      verlaufNachziehen(); // ein Fenster, das gerade speichert, bleibt offen
+    });
+    SCHICHTEN.forEach(function(s) { new MutationObserver(verlaufNachziehen).observe($(s), { attributes: true, attributeFilter: ['hidden'] }); });
+  }
 
   /** Bearbeitbare Felder: [Name für den Server, Beschriftung, Art] */
   var FELDER = [
@@ -2185,6 +2333,20 @@
       return kopf + '<select id="' + id + '">' + optionen(k, wert) + '</select>';
     }
     return kopf + '<input type="' + f[2] + '" id="' + id + '" value="' + esc(wert) + '">';
+  }
+
+  /** Wie lange das Original auf Papier aufgehoben wird. Die Dauer zählt ab dem Jahr des Dokuments, immer bis zum 31.12. */
+  function aufhebenKasten(d) {
+    var jahr = +(/^\d{4}-/.test(d.dokumentdatum) ? d.dokumentdatum : d.nummer).slice(0, 4), b = d.aufhebenBis;
+    var werte = [['', 'Nicht festgelegt']].concat([1, 2, 3, 5, 10].map(function(n) { return [jahr + n + '-12-31', n + (n === 1 ? ' Jahr' : ' Jahre') + ', bis 31.12.' + (jahr + n)]; }), [['immer', 'Immer']]);
+    if (!werte.some(function(w) { return w[0] === b; })) werte.push([b, 'Bis ' + datumDe(b)]);
+    werte.push(['anderes', 'Anderes Datum …']);
+    var weg = b && b !== 'immer' && b < new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); // sv-SE: JJJJ-MM-TT
+    return '<div class="box">' + auswahl('aufheben', 'Original aufheben', werte, b) +
+      '<div id="aufhebenAnders" hidden><label for="aufhebenDatum">Aufheben bis</label><input type="date" id="aufhebenDatum"><button class="neben" data-aufdatum>Datum speichern</button></div>' +
+      (weg ? '<p class="meta">Das Papier kann weg. Die Datei bleibt in PaperDarko.</p><button class="neben" data-aussortiert>Papier ist aussortiert</button>'
+        : '<p class="meta" style="margin-bottom:0">Danach steht es unter „To-Do“ zum Aussortieren. Die Datei bleibt in PaperDarko.</p>') +
+      '<div class="meldung" id="aufhebenMeldung" role="status"></div></div>';
   }
 
   function zeigeDetail(d) {
@@ -2212,6 +2374,7 @@
       '</p><button class="neben" id="kuendKnopf">' + (d.gekuendigtAm ? 'Doch nicht gekündigt' : 'Als gekündigt markieren') + '</button>' + terminBox(d, 'kuendigung') + '</div>';
     else if (d.termine.kuendigung) html += '<div class="box">' + terminBox(d, 'kuendigung') + '</div>';
 
+    if (d.vonPapier) html += aufhebenKasten(d);
     html += nachtragKasten(d);
     html += '<div class="box"><strong>Gehört zusammen mit</strong>' + d.verknuepft.map(function(v) {
       return '<div class="reihe">' + auf(v, '<div class="meta">' + esc(v.kategorie) + (v.status && v.status !== 'aktiv' ? ' · ' + esc(v.status) : '') + '</div>') +
@@ -2280,6 +2443,18 @@
       };
     });
     if (d.vonPapier) $('papierHaken').onchange = function() { tu(this, 'apiSpeichern', [d.nummer, { aufPapier: this.checked }], 'aktionMeldung', true); };
+    if (d.vonPapier) {
+      $('aufheben').onchange = function() {
+        $('aufhebenAnders').hidden = this.value !== 'anderes';
+        if (this.value !== 'anderes') tu(this, 'apiSpeichern', [d.nummer, { aufhebenBis: this.value }], 'aufhebenMeldung', true);
+      };
+      document.querySelector('[data-aufdatum]').onclick = function() {
+        if (!$('aufhebenDatum').value) { melde($('aufhebenMeldung'), 'Bitte ein Datum wählen.', true); return; }
+        tu(this, 'apiSpeichern', [d.nummer, { aufhebenBis: $('aufhebenDatum').value }], 'aufhebenMeldung', true);
+      };
+      var weg = document.querySelector('#dInhalt [data-aussortiert]');
+      if (weg) weg.onclick = function() { tu(this, 'apiSpeichern', [d.nummer, { ablageort: 'nur digital' }], 'aktionMeldung', true); };
+    }
     $('verbinden').onclick = function() {
       if (!$('vNummer').value.trim()) { melde($('aktionMeldung'), 'Bitte eine Nummer eingeben.', true); return; }
       tu(this, 'apiVerknuepfen', [d.nummer, $('vNummer').value, true], 'aktionMeldung', true);
@@ -2292,7 +2467,7 @@
       wechsle('neu');
       melde($('neuMeldung'), '');
       setzeAnhang({ nummer: d.nummer, titel: d.titel });
-      window.scrollTo(0, 0);
+      nachOben();
     };
     var nachtrag = function(b, name) { var n = +b.getAttribute(name); return d.nachtraege.find(function(x) { return x.n === n; }); };
     alle('#nachtraege [data-lies]', function(b) { b.onclick = function() { leseNachtraege(d.nummer, [nachtrag(b, 'data-lies').n]); neuZeichnen(d, true); }; });
@@ -2320,20 +2495,43 @@
   $('fotoKnopf').onclick = function() { $('kamera').click(); };
   $('dateiKnopf').onclick = function() { $('dateien').click(); };
   $('kamera').onchange = $('dateien').onchange = function() {
-    var liste = Array.prototype.slice.call(this.files), eingabe = this;
+    var eingabe = this;
+    nimmDateien(Array.prototype.slice.call(this.files)).then(function() { eingabe.value = ''; });
+  };
+  function nimmDateien(liste) {
     melde($('neuMeldung'), 'Bereite vor …');
     var fehler = [];
-    liste.reduce(function(p, f) {
+    return liste.reduce(function(p, f) {
       return p.then(function() {
-        if (f.type === 'application/pdf') { pdfs.push(f); return; }
+        if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) { pdfs.push(f); return; }
         return verkleinere(f).then(neueSeite).then(function(s) { seitenBilder.push(s); });
       }).catch(function() { fehler.push(f.name); });
     }, Promise.resolve()).then(function() {
-      eingabe.value = '';
       melde($('neuMeldung'), fehler.length ? 'Nicht lesbar: ' + fehler.join(', ') + '. Bitte als JPG oder PDF versuchen.' : '', fehler.length > 0);
       zeigeSeiten();
     });
-  };
+  }
+
+  // Dateien mit der Maus hineinziehen. Ohne preventDefault würde der Browser die Datei öffnen und PaperDarko verlassen.
+  function ziehtDateien(ev) { return !!ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types || [], 'Files') >= 0; }
+  function darfAblegen() { return seite === 'neu' && !laedtHoch && !offeneSchichten(); }
+  var ziehTimer = null;
+  document.addEventListener('dragover', function(ev) {
+    if (!ziehtDateien(ev)) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = darfAblegen() ? 'copy' : 'none';
+    $('ziehfeld').classList.toggle('an', darfAblegen());
+    // dragover kommt laufend. Bleibt es aus, ist die Maus weg.
+    clearTimeout(ziehTimer);
+    ziehTimer = setTimeout(function() { $('ziehfeld').classList.remove('an'); }, 300);
+  });
+  document.addEventListener('drop', function(ev) {
+    if (!ziehtDateien(ev)) return;
+    ev.preventDefault();
+    clearTimeout(ziehTimer);
+    $('ziehfeld').classList.remove('an');
+    if (darfAblegen()) nimmDateien(Array.prototype.slice.call(ev.dataTransfer.files));
+  });
 
   /** Bild richtig herum drehen und auf höchstens 2200 Pixel verkleinern (reicht zum Lesen). */
   function verkleinere(datei) {
@@ -3073,8 +3271,9 @@
     laedtHoch = true;
     ['hochladen', 'scanKnopf', 'fotoKnopf', 'dateiKnopf'].forEach(function(b) { $(b).disabled = true; });
     melde(m, 'Lade hoch …');
-    auftraege.reduce(function(p, a) {
+    auftraege.reduce(function(p, a, n) {
       return p.then(function() {
+        if (gesamt > 1) zeigeLaden(m, 'Lade ' + (n + 1) + ' von ' + gesamt + ' hoch …', (n + 0.5) / gesamt);
         if (a.blob.size > 20 * 1024 * 1024) throw new Error(a.name + ' ist größer als 20 MB. Bitte aufteilen.');
         PROBE_APP.ausFotos(!(a.blob instanceof File));
         return alsBase64(a.blob);
@@ -3167,7 +3366,7 @@
         '. Die Stände liegen im <a href="' + esc(s.ordner) + '" target="_blank" rel="noopener">Ordner Sicherung</a>.</p>' +
       '<div class="knoepfe"><button class="neben" id="sJetzt">Jetzt sichern</button></div>' +
       (s.staende.length ? '<details style="margin-top:8px"><summary>Etwas zurückholen</summary>' +
-        auswahl('sStand', 'Stand', s.staende.map(function(x) { return [x.id, datumDe(x.am) + (x.vorher ? ', ' + x.vorher + ' Uhr, Zwischenstand' : '')]; }), s.staende[0].id) +
+        auswahl('sStand', 'Stand', s.staende.map(function(x) { return [x.id, datumDe(x.am) + (x.zeit ? ', ' + x.zeit + ' Uhr' : '') + (x.vorher ? ', Zwischenstand' : '')]; }), s.staende[0].id) +
         '<div class="knoepfe"><button class="neben" id="sVergleich">Vergleichen</button><button class="neben" id="sDateien">Fehlende Dateien suchen</button></div>' +
         '<p class="meta">Vergleichen ändert nichts. Du siehst erst die Unterschiede und entscheidest dann.</p><div id="sErgebnis"></div></details>' : '') +
       (s.geloescht.length ? '<details style="margin-top:8px" id="sPapierkorb"><summary>Gelöschte Dokumente (' + s.geloescht.length + ')</summary><p class="meta">Nach 30 Tagen leert Google Drive den Papierkorb, dann sind sie weg.</p>' +
@@ -3261,8 +3460,8 @@
     var e = meta.einstellungen, stunden = [];
     for (var h = 0; h < 24; h++) stunden.push([h, h + ' Uhr']);
     $('s-mehr').innerHTML = ALLE_KLAPP +
-      '<h2>Verbrauch</h2><div class="box" id="verbrauch"><p class="meta" style="margin:0">Lade …</p></div>' +
-      '<h2>Sicherung</h2><div class="box" id="sicherung"><p class="meta" style="margin:0">Lade …</p></div>' +
+      '<h2>Verbrauch</h2><div class="box" id="verbrauch"><p class="meta" style="margin:0">Lade …' + LADEBALKEN + '</p></div>' +
+      '<h2>Sicherung</h2><div class="box" id="sicherung"><p class="meta" style="margin:0">Lade …' + LADEBALKEN + '</p></div>' +
       '<h2>Dokumente speichern</h2><div class="box"><p class="meta" style="margin-top:0">Lädt deine Dokumente als ZIP-Datei auf dieses Gerät, mit einer Liste für Excel. Einzelne Dokumente speicherst du in ihrer Ansicht, eine genauere Auswahl unter „Suchen“.</p>' +
         auswahl('zJahr', 'Jahr der Nummer', [['', 'Alle Jahre']].concat(meta.jahre.map(function(j) { return [j, j]; })), '') +
         auswahl('zKat', 'Kategorie', [['', 'Alle Kategorien']].concat(meta.alleKategorien.map(function(k) { return [k, k]; })), '') +

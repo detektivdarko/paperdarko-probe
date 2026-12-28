@@ -27,7 +27,7 @@ window.BEISPIEL = (() => {
   function neu(eingang, x) {
     const jahr = eingang.slice(0, 4), n = Math.max(0, ...docs.concat(weg.map(w => w.doc)).filter(d => d.nummer.startsWith(jahr)).map(d => +d.nummer.slice(5))) + 1;
     const d = { nummer: jahr + '-' + pad(n, 4), titel: '', absender: '', kategorie: 'Sonstiges', dokumentdatum: eingang, zusammenfassung: '', betrag: '', frist: '', fristText: '', fristErledigt: '',
-      ablageort: '', status: 'aktiv', kuendigenBis: '', verlaengerung: '', kuendigungsregel: '', gekuendigtAm: '', referenznummern: '', schlagworte: '', lesbarkeit: 'gut', volltext: '', notiz: '',
+      ablageort: '', status: 'aktiv', kuendigenBis: '', verlaengerung: '', kuendigungsregel: '', gekuendigtAm: '', aufhebenBis: '', referenznummern: '', schlagworte: '', lesbarkeit: 'gut', volltext: '', notiz: '',
       aufPapier: eingang, eingangAm: eingang + ' 10:15', pruefen: '', datumUnklar: [], nachtraege: [], gehoertZu: [], termine: {}, bild: '', ...x };
     if (d.digital) { d.ablageort = 'nur digital'; d.aufPapier = ''; }
     if (!d.ablageort) d.ablageort = fach(d.nummer);
@@ -43,7 +43,7 @@ window.BEISPIEL = (() => {
   E(121, 'Meldung zur Sozialversicherung', 'Musterfirma GmbH', 'Arbeit & Rente', 'Jährliche Meldung des Arbeitgebers für die Rente. Gut aufheben.', { schlagworte: 'Sozialversicherung, Rente' });
   E(96, 'Beitragsbescheid Krankenkasse', 'Beispiel-Krankenkasse', 'Gesundheit', 'Neuer Beitragssatz ab dem nächsten Monat.', { schlagworte: 'Sozialversicherung, Beitrag' });
   E(82, 'Einkommensteuerbescheid', 'Finanzamt Musterstadt', 'Steuer', 'Bescheid mit einer Erstattung. Der Betrag kommt auf das Konto.', { betrag: '312,40 EUR', frist: tag(-52), fristText: 'Einspruch möglich', fristErledigt: tag(-60), schlagworte: 'Steuer' });
-  E(61, 'Kassenbon Wasserkocher', 'Elektro Muster', 'Kassenbon & Garantie', 'Kaufbeleg, zwei Jahre Gewährleistung.', { betrag: '39,99 EUR', lesbarkeit: 'schlecht', schlagworte: 'Garantie, Küche' });
+  E(61, 'Kassenbon Wasserkocher', 'Elektro Muster', 'Kassenbon & Garantie', 'Kaufbeleg, zwei Jahre Gewährleistung.', { betrag: '39,99 EUR', lesbarkeit: 'schlecht', aufhebenBis: tag(-2), schlagworte: 'Garantie, Küche' });
   E(45, 'Fitnessstudio Mitgliedschaft', 'Studio Beispiel', 'Vertrag', 'Mitgliedschaft mit monatlicher Zahlung.', { betrag: '24,90 EUR', kuendigenBis: tag(16), verlaengerung: '6', kuendigungsregel: '4 Wochen zum Ende der Laufzeit', schlagworte: 'Sport' });
   E(33, 'Zahnarzt Kostenplan', 'Praxis Beispiel', 'Gesundheit', 'Kostenplan für eine Füllung. Bitte unterschreiben und zurückschicken.', { betrag: '118,00 EUR', frist: tag(-4), fristText: 'Unterschreiben und zurückschicken' });
   E(24, 'Kontoauszug', 'Beispielbank', 'Bank & Finanzen', 'Kontoauszug des letzten Monats.', { digital: true, schlagworte: 'Konto' });
@@ -72,7 +72,7 @@ window.BEISPIEL = (() => {
     const [j, m, t] = bis.split('-').map(Number);
     for (let n = 1; ; n++) { const ende = new Date(j, m + n * monate, 0).getDate(), d = iso(new Date(j, m - 1 + n * monate, Math.min(t, ende))); if (d >= heute()) return d; }
   }
-  const FELDER = ['nummer', 'dokumentdatum', 'kategorie', 'absender', 'titel', 'zusammenfassung', 'betrag', 'frist', 'fristText', 'fristErledigt', 'ablageort', 'status', 'kuendigenBis', 'verlaengerung', 'kuendigungsregel', 'gekuendigtAm'];
+  const FELDER = ['nummer', 'dokumentdatum', 'kategorie', 'absender', 'titel', 'zusammenfassung', 'betrag', 'frist', 'fristText', 'fristErledigt', 'ablageort', 'status', 'kuendigenBis', 'verlaengerung', 'kuendigungsregel', 'gekuendigtAm', 'aufhebenBis'];
   function kurz(d) {
     const k = {};
     FELDER.forEach(f => { k[f] = d[f]; });
@@ -107,7 +107,7 @@ window.BEISPIEL = (() => {
     const offen = docs.filter(aktiv), fristen = offen.filter(d => d.frist && !d.fristErledigt).map(mitTermin);
     const jahr = heute().slice(0, 4), imJahr = docs.filter(d => d.nummer.startsWith(jahr)), hoechste = Math.max(0, ...imJahr.map(d => +d.nummer.slice(5)));
     const g = einst.fachGroesse, f = Math.max(1, Math.ceil(hoechste / g)), von = (f - 1) * g + 1;
-    const monate = [5, 4, 3, 2, 1, 0].map(n => { const d = new Date(), m = iso(new Date(d.getFullYear(), d.getMonth() - n, 1)).slice(0, 7); return { monat: m, anzahl: docs.filter(x => x.eingangAm.startsWith(m)).length }; });
+    const monate = [5, 4, 3, 2, 1, 0].map(n => { const d = new Date(), m = iso(new Date(d.getFullYear(), d.getMonth() - n, 1)).slice(0, 7); return { monat: m, anzahl: docs.filter(x => x.dokumentdatum.startsWith(m)).length }; });
     return {
       uebersicht: { heute: heute(), suchen, kuendigungen: kuendigungen(), neueste: docs.slice(-5).reverse().map(d => Object.assign(kurz(d), { eingangAm: d.eingangAm.slice(0, 10) })),
         anzahl: docs.length, papier: docs.filter(papier).length, digital: docs.filter(d => !papier(d)).length,
@@ -119,6 +119,7 @@ window.BEISPIEL = (() => {
       papier: offen.filter(d => papier(d) && !d.aufPapier).map(kurz),
       datum: offen.filter(d => d.datumUnklar.length).map(d => Object.assign(kurz(d), { gelesen: d.datumUnklar })),
       pruefen: offen.filter(d => d.pruefen).map(d => { const [art, nr] = d.pruefen.split(':'), a = docs.find(x => x.nummer === nr && aktiv(x)); return Object.assign(kurz(d), { art, anderes: a ? kurz(a) : null }); }).filter(k => k.anderes),
+      aussortieren: docs.filter(d => papier(d) && /^\d/.test(d.aufhebenBis) && d.aufhebenBis < heute()).map(kurz),
       schlecht: offen.filter(d => d.lesbarkeit === 'schlecht').map(kurz),
       nachtraege: offen.filter(d => d.nachtraege.some(n => !n.gelesen || n.vorschlag)).map(kurz),
       sicherung: [],
@@ -137,8 +138,8 @@ window.BEISPIEL = (() => {
   }
 
   /* ---- Ändern ---- */
-  const DATUM = ['frist', 'dokumentdatum', 'kuendigenBis'];
-  const AENDERBAR = ['titel', 'absender', 'dokumentdatum', 'kategorie', 'betrag', 'zusammenfassung', 'referenznummern', 'schlagworte', 'frist', 'fristText', 'ablageort', 'status', 'notiz', 'kuendigenBis', 'verlaengerung', 'kuendigungsregel'];
+  const DATUM = ['frist', 'dokumentdatum', 'kuendigenBis', 'aufhebenBis'];
+  const AENDERBAR = ['titel', 'absender', 'dokumentdatum', 'kategorie', 'betrag', 'zusammenfassung', 'referenznummern', 'schlagworte', 'frist', 'fristText', 'ablageort', 'status', 'notiz', 'kuendigenBis', 'verlaengerung', 'kuendigungsregel', 'aufhebenBis'];
   function aendere(d, a) {
     const w = {};
     AENDERBAR.filter(f => f in a).forEach(f => {
@@ -146,7 +147,7 @@ window.BEISPIEL = (() => {
       if (v === d[f]) return;
       if (f === 'kategorie' && einst.kategorien.indexOf(v) < 0) fehler('Unbekannte Kategorie.');
       if (f === 'verlaengerung' && v && !/^([1-9]|[1-5]\d|60)$/.test(v)) fehler('Verlängerung: bitte eine Zahl von 1 bis 60 oder leer.');
-      if (DATUM.indexOf(f) >= 0 && v && !/^\d{4}-\d\d-\d\d$/.test(v)) fehler('Das Datum ist ungültig.');
+      if (DATUM.indexOf(f) >= 0 && v && !/^\d{4}-\d\d-\d\d$/.test(v) && !(f === 'aufhebenBis' && v === 'immer')) fehler('Das Datum ist ungültig.');
       if (f === 'frist') w.fristErledigt = '';
       w[f] = v;
     });
@@ -192,7 +193,7 @@ window.BEISPIEL = (() => {
   /* ---- Auf dem Gerät speichern ---- */
   const SPEICHERN = [['Nummer', 'nummer'], ['Dokumentdatum', 'dokumentdatum'], ['Kategorie', 'kategorie'], ['Absender', 'absender'], ['Titel', 'titel'], ['Zusammenfassung', 'zusammenfassung'],
     ['Betrag', 'betrag'], ['Frist', 'frist'], ['Was ist zu tun', 'fristText'], ['Frist erledigt am', 'fristErledigt'], ['Kündigen bis', 'kuendigenBis'], ['Gekündigt am', 'gekuendigtAm'],
-    ['Referenznummern', 'referenznummern'], ['Schlagworte', 'schlagworte'], ['Ablageort', 'ablageort'], ['Status', 'status'], ['Notiz', 'notiz']];
+    ['Referenznummern', 'referenznummern'], ['Schlagworte', 'schlagworte'], ['Ablageort', 'ablageort'], ['Aufheben bis', 'aufhebenBis'], ['Status', 'status'], ['Notiz', 'notiz']];
   /* Eine Seite Text als PDF. Zeichen außerhalb von Latin-1 kennt die eingebaute Schrift nicht. */
   function textPdf(zeilen) {
     const latin = t => t.replace(/[–—]/g, '-').replace(/[^\x20-\x7e\xa0-\xff]/g, '?').replace(/[\\()]/g, '\\$&');
@@ -260,7 +261,7 @@ window.BEISPIEL = (() => {
   }
 
   /* ---- Sicherung ---- */
-  const sicherung = () => ({ zeit: stand.zeit, n: stand.docs.length, hinweis: '', fehler: '', pc: tag(-3) + ' 12:05', naechste: tag(1), staende: staende.map(s => ({ id: s.id, am: s.am, vorher: s.vorher, neu: 0 })), ordner: '#',
+  const sicherung = () => ({ zeit: stand.zeit, n: stand.docs.length, hinweis: '', fehler: '', pc: tag(-3) + ' 12:05', naechste: tag(1), staende: staende.map(s => ({ id: s.id, am: s.am, zeit: s.zeit.slice(11, 16), vorher: !!s.vorher, neu: 0 })), ordner: '#',
     geloescht: weg.map(w => ({ nummer: w.doc.nummer, am: w.am, titel: w.doc.titel })) });
   const uhrzeit = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   function vergleich(id) {
